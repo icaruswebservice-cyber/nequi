@@ -2353,7 +2353,26 @@ return qrcode;
     current=id;document.body.classList.toggle('home',id==='s-home');
   }
   /* ---- PWA: service worker e instalación ---- */
-  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+  /* Auto-actualización: cuando se publica una versión nueva (push a GitHub), la app se
+     actualiza sola, sin desinstalar. El SW nuevo se instala, toma control y recarga. */
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+    var swReloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(swReloaded)return;swReloaded=true;location.reload()});
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      function apply(){if(reg.waiting){toast('Nueva versión disponible, actualizando…');reg.waiting.postMessage({type:'SKIP_WAITING'})}}
+      reg.addEventListener('updatefound',function(){var nw=reg.installing;if(nw)nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)apply()})});
+      if(reg.waiting&&navigator.serviceWorker.controller)apply();
+      setInterval(function(){reg.update().catch(function(){})},60000);
+    }).catch(function(){});
+  }
+  /* Señal de versión: version.json cambia en cada push y dispara la actualización. */
+  (function(){var cur=null;function check(){fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(cur===null){cur=j.version;return}
+    if(j.version&&j.version!==cur){cur=j.version;
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(reg){reg?reg.update():location.reload()});
+      else location.reload();
+    }}).catch(function(){})}
+    check();setInterval(check,60000);})();
   var deferredPrompt=null;
   function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
   function updInstall(){var b=document.getElementById('opt-install');if(b)b.style.display=isStandalone()?'none':''}
@@ -2525,13 +2544,21 @@ return qrcode;
   }
   /* Movimientos: pestañas Hoy / Más Movimientos y búsqueda */
   function filterMov(){
-    var q=$('q-mov').value.trim().toLowerCase(),hoy=$('b-hoy').classList.contains('on');
-    document.querySelectorAll('#mlist .card').forEach(function(c){c.style.display=hoy&&c.dataset.n.indexOf(q)>-1?'':'none'});
-    $('mas-empty').style.display=hoy?'none':'';$('lbl-mov').textContent=hoy?'Hoy':'Anteriores';
+    var q=$('q-mov').value.trim().toLowerCase(),hoy=$('b-hoy').classList.contains('on'),k=0,shown=0;
+    document.querySelectorAll('#mlist .card').forEach(function(c){
+      var m=findMov(c.dataset.id),inTab=m?(hoy?isRecent(m):!isRecent(m)):hoy;
+      if(inTab&&c.dataset.n.indexOf(q)>-1){c.style.display='';c.style.top=(328+111*k)+'px';k++;shown++;}
+      else c.style.display='none';
+    });
+    $('lbl-mov').textContent=hoy?'Hoy':'Anteriores';
+    var empty=$('mas-empty');
+    empty.textContent=hoy?'No hay movimientos de hoy':'No hay más movimientos';
+    empty.style.top=(328+111*k+22)+'px';empty.style.display=shown?'none':'';
   }
   function setHoy(h){$('b-hoy').classList.toggle('on',h);$('b-mas').classList.toggle('on',!h);filterMov()}
   $('b-hoy').onclick=function(){setHoy(true)};$('b-mas').onclick=function(){setHoy(false)};
   $('q-mov').addEventListener('input',filterMov);
+  setInterval(filterMov,60000);
   /* Servicios: búsqueda de categorías */
   $('q-serv').addEventListener('input',function(){
     var q=this.value.trim().toLowerCase();
@@ -2653,10 +2680,14 @@ return qrcode;
   if(!Array.isArray(MOVL)){
     var old=[];try{old=JSON.parse(localStorage.getItem('nequi_movs')||'[]')||[]}catch(e){}
     var t0=Date.now();
-    MOVL=old.slice().reverse().map(function(m,i){return {id:'m'+t0+i,name:m.name,sub:'Envío',amount:m.amount,type:'out',phone:'',ts:t0,ref:newRef()}});
-    MOVL.push({id:'m'+t0+'a',name:'CRISTHIAN DAVID HURTADO SANCHEZ',sub:'De',amount:70000,type:'in',phone:'3058905802',ts:t0,ref:newRef()});
-    MOVL.push({id:'m'+t0+'b',name:'ANTHROPIC CLAUDE SUB',sub:'Pago en',amount:68139.27,type:'out',phone:'',ts:t0,ref:newRef()});
+    MOVL=old.slice().reverse().map(function(m,i){return {id:'m'+t0+i,name:m.name,sub:'Envío',amount:m.amount,type:'out',phone:'',ts:t0,ref:newRef(),createdAt:t0}});
+    MOVL.push({id:'m'+t0+'a',name:'CRISTHIAN DAVID HURTADO SANCHEZ',sub:'De',amount:70000,type:'in',phone:'3058905802',ts:t0,ref:newRef(),createdAt:t0});
+    MOVL.push({id:'m'+t0+'b',name:'ANTHROPIC CLAUDE SUB',sub:'Pago en',amount:68139.27,type:'out',phone:'',ts:t0,ref:newRef(),createdAt:t0});
   }
+  /* createdAt = cuándo se creó el movimiento (no editable). A las 24 h pasa a "Más Movimientos". */
+  MOVL.forEach(function(m){if(!m.createdAt)m.createdAt=m.ts||Date.now()});
+  var DAY_MS=86400000;
+  function isRecent(m){return (Date.now()-(m.createdAt||m.ts||0))<DAY_MS}
   function saveMovs(){try{localStorage.setItem('nequi_movlist',JSON.stringify(MOVL))}catch(e){}}
   function amtHtml(m){var a=money(m.amount);return (m.type==='out'?'-':'')+'$ '+a.i+',<small>'+a.d+'</small>'}
   function renderMovs(){
@@ -2717,7 +2748,7 @@ return qrcode;
     var ts=new Date($('me-date').value).getTime();if(!isFinite(ts))ts=Date.now();
     var ref=$('me-ref').value.trim().toUpperCase()||newRef();
     var o={name:name,sub:$('me-sub').value.trim()||(ETYPE==='in'?'De':'Envío'),amount:amt,type:ETYPE,phone:digits($('me-phone').value),ts:ts,ref:ref};
-    if(EDIT){applyBal(EDIT,-1);Object.assign(EDIT,o);o=EDIT}else{o.id='m'+Date.now();MOVL.unshift(o);EDIT=o}
+    if(EDIT){applyBal(EDIT,-1);Object.assign(EDIT,o);o=EDIT}else{o.id='m'+Date.now();o.createdAt=Date.now();MOVL.unshift(o);EDIT=o}
     applyBal(o,1);
     saveMovs();renderMovs();renderMgr();return o;
   }
@@ -2732,7 +2763,7 @@ return qrcode;
       BALANCE=Math.round((BALANCE-SEND.amount)*100)/100;
       try{localStorage.setItem('nequi_balance',String(BALANCE))}catch(e){}
       renderBal();
-      var mv={id:'m'+now.getTime(),name:name,sub:'Envío',amount:SEND.amount,type:'out',phone:SEND.phone,ts:now.getTime(),ref:ref};MOVL.unshift(mv);saveMovs();renderMovs();
+      var mv={id:'m'+now.getTime(),name:name,sub:'Envío',amount:SEND.amount,type:'out',phone:SEND.phone,ts:now.getTime(),ref:ref,createdAt:now.getTime()};MOVL.unshift(mv);saveMovs();renderMovs();
       showRcpt(mv,false);
     });
   };
