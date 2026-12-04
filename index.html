@@ -9,16 +9,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nequi">
 <title>Nequi</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Todas las pantallas se dibujan en px "de diseño" idénticos a las capturas
    (618x1280 para logo y clave, 592x1280 para saldo) y se escalan juntas. */
-:root{--bg:#1f0020;--pink:#d5007e;--field:#4d334c;--lilac:#ebe7f6;--ink:#1f0020}
+:root{--bg:#1f0020;--pink:#47004e;--field:#4d334c;--lilac:#ebe7f6;--ink:#1f0020}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;height:100%;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#fff;background:var(--bg)}
+html{background:#1f0020; color-scheme:dark} body{background:#1f0020} html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;height:100%;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:#fff;background:var(--bg)}
 body.home{background:var(--bg)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #intro{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#fff}
 #intro .il{position:absolute;display:block;will-change:transform}
 #ilN{transform-origin:26.5px 36.5px}
-#isq{position:absolute;left:0;top:0;background:#d5007e;border-radius:3px;will-change:transform}
+#isq{position:absolute;left:0;top:0;background:#47004e;border-radius:3px;will-change:transform}
 #intro .vt{position:absolute;transform-origin:0 0;transform:rotate(-90deg);white-space:nowrap;box-sizing:border-box}
 #fog{position:absolute;right:16px;bottom:3px;width:127px;height:39px;background:#8d8d8d;border-radius:5px;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
 #fog>*{position:absolute;display:block;text-decoration:none;font-style:normal;white-space:nowrap;transform-origin:0 0}
@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- 1. logo ---------- */
 .dyn{left:23px;top:33px;width:240px;height:59px;background:var(--field);border-radius:6px}
 .ring{left:36px;top:46px;width:29px;height:29px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:4.4}.ring .bg{stroke:#f6cde4}.ring .fg{stroke:#d5007e}
+.ring circle{fill:none;stroke-width:4.4}.ring .bg{stroke:#f6cde4}.ring .fg{stroke:#47004e}
 .help{right:26px;top:34px;width:149px;height:58px;border:1.5px solid #fff;border-radius:4px}
 .logo{left:calc(50% - 163px);top:calc(92px + (var(--H) - 394px)*.4853 - 51.5px)}
 .phone{left:23px;right:23px;bottom:223px;height:79px;background:var(--field);border-radius:6px}
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #s-load .stage{background:transparent}
 #s-load.run{animation:lbg 2.4s linear forwards}
 @keyframes lbg{0%{background:#1f0020}14%{background:#fafafa}83%{background:#fafafa}100%{background:#1f0020}}
-.sq{position:absolute;left:calc(50% - 21px);top:calc(50% - 21px);width:42px;height:42px;border-radius:9px;background:#d5007e;opacity:0}
+.sq{position:absolute;left:calc(50% - 21px);top:calc(50% - 21px);width:42px;height:42px;border-radius:9px;background:#47004e;opacity:0}
 #s-load.run .sqa{animation:sqa 2.4s ease-in-out forwards}
 #s-load.run .sqb{animation:sqb 2.4s ease-in-out forwards}
 @keyframes sqa{0%{opacity:0;transform:translate(17px,-17px) rotate(-30deg) scale(.1)}
@@ -238,6 +238,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .doc select{appearance:none;-webkit-appearance:none;background:none;border:0;outline:0;font:inherit;color:inherit;padding:0 2px 0 0;width:auto}
 .doc input{width:170px;height:30px;background:none;border:0;border-bottom:1.5px solid transparent;outline:0;font:inherit;color:inherit;padding:0}
 .doc input:focus{border-bottom-color:#e0314b}
+
+/* Actualización por gesto de arrastre, como en la referencia de iPhone. */
+#s-home .stage{translate:0 var(--pull-y,0px);transition:translate .22s cubic-bezier(.2,.8,.2,1);}
+#s-home.is-pulling .stage{transition:none}
+#pull-indicator{position:fixed;z-index:9999;left:50%;top:calc(env(safe-area-inset-top,0px) + 42px);width:24px;height:24px;margin-left:-12px;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;opacity:0;pointer-events:none;transform:scale(.72);transition:opacity .15s,transform .15s;animation:pullspin .75s linear infinite}
+#s-home.pull-active #pull-indicator{opacity:1;transform:scale(1)}
+@keyframes pullspin{to{rotate:360deg}}
 </style>
 </head>
 <body>
@@ -300,10 +307,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <section class="screen" id="s-load"><div class="stage w618"><div class="sq sqb"></div><div class="sq sqa"></div></div></section>
 
 <!-- SALDO (592x1280) -->
-<section class="screen" id="s-home"><div class="stage w592" style="background:#fff">
+<section class="screen" id="s-home"><div id="pull-indicator" aria-hidden="true"></div><div class="stage w592" style="background:#fff">
   <div class="a" id="home-view" style="left:0;top:-65px;width:100%;height:calc(100% + 65px)">
   <svg class="a" style="left:0;top:0;width:100%;height:500px" preserveAspectRatio="none" viewBox="0 0 592 500">
-    <path class="shape" fill="#d5007e" d="M0 339.7 L4 346.6 L8 353.6 L12 360.7 L16 368.5 L20 374.8 L24 382.6 L28 389.7 L32 396.8 L36 403.9 L40 410.8 L44 418.5 L48 423.8 L52 426.6 L56 427.9 L60 428.6 L64 428.8 L68 429.3 L72 429.5 L76 429.8 L80 430.4 L84 430.7 L88 431.3 L92 431.6 L96 432.1 L100 432.5 L104 432.9 L108 433.3 L112 433.7 L116 434.2 L120 434.5 L124 434.9 L128 435.4 L132 435.8 L136 436.3 L140 436.7 L144 436.7 L148 437.5 L152 437.7 L156 438.3 L160 438.6 L164 438.7 L168 439.6 L172 439.7 L176 440.4 L180 440.6 L184 441.3 L188 441.5 L192 441.7 L196 442.3 L200 442.5 L204 442.7 L208 443.5 L212 443.7 L216 444.3 L220 444.5 L224 445.3 L228 445.5 L232 446.2 L236 446.4 L240 446.7 L244 447.4 L248 447.6 L252 448.2 L256 448.4 L260 448.6 L264 449.4 L268 449.6 L272 450.3 L276 450.4 L280 450.7 L284 451.4 L288 451.7 L292 452.2 L296 452.4 L300 452.6 L304 453.4 L308 453.6 L312 454.2 L316 454.4 L320 454.7 L324 455.4 L328 455.7 L332 456.3 L336 456.4 L340 456.7 L344 457.7 L348 457.7 L352 458.2 L356 458.6 L360 459.1 L364 459.4 L368 459.8 L372 460.3 L376 460.7 L380 461.2 L384 461.6 L388 461.8 L392 462.4 L396 462.7 L400 463.3 L404 463.6 L408 463.9 L412 464.3 L416 464.6 L420 464.9 L424 465.5 L428 465.8 L432 466.4 L436 466.7 L440 466.7 L444 465.8 L448 463.8 L452 460.7 L456 457.4 L460 454.3 L464 451.3 L468 447.8 L472 444.7 L476 441.5 L480 438.4 L484 435.2 L488 431.8 L492 428.7 L496 425.6 L500 422.4 L504 418.9 L508 415.7 L512 412.6 L516 409.5 L520 406.3 L524 402.7 L528 399.7 L532 396.6 L536 393.5 L540 390.4 L544 386.7 L548 383.7 L552 380.6 L556 377.6 L560 374.4 L564 370.7 L568 367.8 L572 364.6 L576 361.5 L580 358.4 L584 355.4 L588 351.7 L591 349.6 L591 398.0 L588 398.0 L584 399.0 L580 400.0 L576 401.0 L572 402.0 L568 403.0 L564 404.0 L560 405.0 L556 406.0 L552 407.0 L548 408.0 L544 409.0 L540 410.0 L536 411.0 L532 412.0 L528 413.0 L524 414.0 L520 415.0 L516 416.0 L512 417.0 L508 418.0 L504 418.9 L500 422.4 L496 425.6 L492 428.7 L488 431.8 L484 435.2 L480 438.4 L476 441.5 L472 444.7 L468 447.8 L464 451.3 L460 454.3 L456 457.4 L452 460.7 L448 463.8 L444 465.8 L440 466.7 L436 466.7 L432 466.4 L428 465.8 L424 465.5 L420 464.9 L416 464.6 L412 464.3 L408 463.9 L404 463.6 L400 463.3 L396 462.7 L392 462.4 L388 461.8 L384 461.6 L380 461.2 L376 460.7 L372 460.3 L368 459.8 L364 459.4 L360 459.1 L356 458.6 L352 458.2 L348 457.7 L344 457.7 L340 459.0 L336 460.0 L332 461.0 L328 462.0 L324 463.0 L320 464.0 L316 465.0 L312 466.0 L308 467.0 L304 468.0 L300 469.0 L296 470.0 L292 471.0 L288 472.0 L284 472.0 L280 473.0 L276 474.0 L272 475.0 L268 476.0 L264 477.0 L260 478.0 L256 479.0 L252 480.0 L248 481.0 L244 482.0 L240 483.0 L236 484.0 L232 485.0 L228 486.0 L224 486.0 L220 485.0 L216 482.0 L212 480.0 L208 478.0 L204 476.0 L200 473.0 L196 471.0 L192 468.0 L188 466.0 L184 464.0 L180 462.0 L176 459.0 L172 457.0 L168 455.0 L164 452.0 L160 450.0 L156 448.0 L152 445.0 L148 443.0 L144 441.0 L140 438.0 L136 436.3 L132 435.8 L128 435.4 L124 434.9 L120 434.5 L116 434.2 L112 433.7 L108 433.3 L104 432.9 L100 432.5 L96 432.1 L92 431.6 L88 431.3 L84 430.7 L80 430.4 L76 429.8 L72 429.5 L68 429.3 L64 428.8 L60 428.6 L56 427.9 L52 426.6 L48 423.8 L44 418.5 L40 410.8 L36 403.9 L32 396.8 L28 389.7 L24 382.6 L20 374.8 L16 368.5 L12 364.0 L8 362.0 L4 359.0 L0 357.0Z"/>
+    <path class="shape" fill="#47004e" d="M0 339.7 L4 346.6 L8 353.6 L12 360.7 L16 368.5 L20 374.8 L24 382.6 L28 389.7 L32 396.8 L36 403.9 L40 410.8 L44 418.5 L48 423.8 L52 426.6 L56 427.9 L60 428.6 L64 428.8 L68 429.3 L72 429.5 L76 429.8 L80 430.4 L84 430.7 L88 431.3 L92 431.6 L96 432.1 L100 432.5 L104 432.9 L108 433.3 L112 433.7 L116 434.2 L120 434.5 L124 434.9 L128 435.4 L132 435.8 L136 436.3 L140 436.7 L144 436.7 L148 437.5 L152 437.7 L156 438.3 L160 438.6 L164 438.7 L168 439.6 L172 439.7 L176 440.4 L180 440.6 L184 441.3 L188 441.5 L192 441.7 L196 442.3 L200 442.5 L204 442.7 L208 443.5 L212 443.7 L216 444.3 L220 444.5 L224 445.3 L228 445.5 L232 446.2 L236 446.4 L240 446.7 L244 447.4 L248 447.6 L252 448.2 L256 448.4 L260 448.6 L264 449.4 L268 449.6 L272 450.3 L276 450.4 L280 450.7 L284 451.4 L288 451.7 L292 452.2 L296 452.4 L300 452.6 L304 453.4 L308 453.6 L312 454.2 L316 454.4 L320 454.7 L324 455.4 L328 455.7 L332 456.3 L336 456.4 L340 456.7 L344 457.7 L348 457.7 L352 458.2 L356 458.6 L360 459.1 L364 459.4 L368 459.8 L372 460.3 L376 460.7 L380 461.2 L384 461.6 L388 461.8 L392 462.4 L396 462.7 L400 463.3 L404 463.6 L408 463.9 L412 464.3 L416 464.6 L420 464.9 L424 465.5 L428 465.8 L432 466.4 L436 466.7 L440 466.7 L444 465.8 L448 463.8 L452 460.7 L456 457.4 L460 454.3 L464 451.3 L468 447.8 L472 444.7 L476 441.5 L480 438.4 L484 435.2 L488 431.8 L492 428.7 L496 425.6 L500 422.4 L504 418.9 L508 415.7 L512 412.6 L516 409.5 L520 406.3 L524 402.7 L528 399.7 L532 396.6 L536 393.5 L540 390.4 L544 386.7 L548 383.7 L552 380.6 L556 377.6 L560 374.4 L564 370.7 L568 367.8 L572 364.6 L576 361.5 L580 358.4 L584 355.4 L588 351.7 L591 349.6 L591 398.0 L588 398.0 L584 399.0 L580 400.0 L576 401.0 L572 402.0 L568 403.0 L564 404.0 L560 405.0 L556 406.0 L552 407.0 L548 408.0 L544 409.0 L540 410.0 L536 411.0 L532 412.0 L528 413.0 L524 414.0 L520 415.0 L516 416.0 L512 417.0 L508 418.0 L504 418.9 L500 422.4 L496 425.6 L492 428.7 L488 431.8 L484 435.2 L480 438.4 L476 441.5 L472 444.7 L468 447.8 L464 451.3 L460 454.3 L456 457.4 L452 460.7 L448 463.8 L444 465.8 L440 466.7 L436 466.7 L432 466.4 L428 465.8 L424 465.5 L420 464.9 L416 464.6 L412 464.3 L408 463.9 L404 463.6 L400 463.3 L396 462.7 L392 462.4 L388 461.8 L384 461.6 L380 461.2 L376 460.7 L372 460.3 L368 459.8 L364 459.4 L360 459.1 L356 458.6 L352 458.2 L348 457.7 L344 457.7 L340 459.0 L336 460.0 L332 461.0 L328 462.0 L324 463.0 L320 464.0 L316 465.0 L312 466.0 L308 467.0 L304 468.0 L300 469.0 L296 470.0 L292 471.0 L288 472.0 L284 472.0 L280 473.0 L276 474.0 L272 475.0 L268 476.0 L264 477.0 L260 478.0 L256 479.0 L252 480.0 L248 481.0 L244 482.0 L240 483.0 L236 484.0 L232 485.0 L228 486.0 L224 486.0 L220 485.0 L216 482.0 L212 480.0 L208 478.0 L204 476.0 L200 473.0 L196 471.0 L192 468.0 L188 466.0 L184 464.0 L180 462.0 L176 459.0 L172 457.0 L168 455.0 L164 452.0 L160 450.0 L156 448.0 L152 445.0 L148 443.0 L144 441.0 L140 438.0 L136 436.3 L132 435.8 L128 435.4 L124 434.9 L120 434.5 L116 434.2 L112 433.7 L108 433.3 L104 432.9 L100 432.5 L96 432.1 L92 431.6 L88 431.3 L84 430.7 L80 430.4 L76 429.8 L72 429.5 L68 429.3 L64 428.8 L60 428.6 L56 427.9 L52 426.6 L48 423.8 L44 418.5 L40 410.8 L36 403.9 L32 396.8 L28 389.7 L24 382.6 L20 374.8 L16 368.5 L12 364.0 L8 362.0 L4 359.0 L0 357.0Z"/>
     <path fill="#1f0020" d="M0 0H592V349.6 L591 349.6 L588 351.7 L584 355.4 L580 358.4 L576 361.5 L572 364.6 L568 367.8 L564 370.7 L560 374.4 L556 377.6 L552 380.6 L548 383.7 L544 386.7 L540 390.4 L536 393.5 L532 396.6 L528 399.7 L524 402.7 L520 406.3 L516 409.5 L512 412.6 L508 415.7 L504 418.9 L500 422.4 L496 425.6 L492 428.7 L488 431.8 L484 435.2 L480 438.4 L476 441.5 L472 444.7 L468 447.8 L464 451.3 L460 454.3 L456 457.4 L452 460.7 L448 463.8 L444 465.8 L440 466.7 L436 466.7 L432 466.4 L428 465.8 L424 465.5 L420 464.9 L416 464.6 L412 464.3 L408 463.9 L404 463.6 L400 463.3 L396 462.7 L392 462.4 L388 461.8 L384 461.6 L380 461.2 L376 460.7 L372 460.3 L368 459.8 L364 459.4 L360 459.1 L356 458.6 L352 458.2 L348 457.7 L344 457.7 L340 456.7 L336 456.4 L332 456.3 L328 455.7 L324 455.4 L320 454.7 L316 454.4 L312 454.2 L308 453.6 L304 453.4 L300 452.6 L296 452.4 L292 452.2 L288 451.7 L284 451.4 L280 450.7 L276 450.4 L272 450.3 L268 449.6 L264 449.4 L260 448.6 L256 448.4 L252 448.2 L248 447.6 L244 447.4 L240 446.7 L236 446.4 L232 446.2 L228 445.5 L224 445.3 L220 444.5 L216 444.3 L212 443.7 L208 443.5 L204 442.7 L200 442.5 L196 442.3 L192 441.7 L188 441.5 L184 441.3 L180 440.6 L176 440.4 L172 439.7 L168 439.6 L164 438.7 L160 438.6 L156 438.3 L152 437.7 L148 437.5 L144 436.7 L140 436.7 L136 436.3 L132 435.8 L128 435.4 L124 434.9 L120 434.5 L116 434.2 L112 433.7 L108 433.3 L104 432.9 L100 432.5 L96 432.1 L92 431.6 L88 431.3 L84 430.7 L80 430.4 L76 429.8 L72 429.5 L68 429.3 L64 428.8 L60 428.6 L56 427.9 L52 426.6 L48 423.8 L44 418.5 L40 410.8 L36 403.9 L32 396.8 L28 389.7 L24 382.6 L20 374.8 L16 368.5 L12 360.7 L8 353.6 L4 346.6 L0 339.7Z"/>
   </svg>
   <!-- saludo -->
@@ -397,10 +404,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="a" style="left:0;top:197px;width:100%;height:2px;background:#ebebed"></div>
     <div class="tabrow"><button class="tabbtn on" id="b-hoy">Hoy</button><button class="tabbtn" id="b-mas">Más Movimientos</button></div>
     <div class="t m" id="lbl-mov" style="left:23px;top:304px;font-size:22.4px;color:#505050 !important">Hoy</div>
-    <div id="mlist">
-      <div class="card mvc pos" style="top:328px" data-n="cristhian david hurtado sanchez"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAEaklEQVR42pWXXYycYxTHf+/M7OxXvwgaqTbSVqlv2QpRVJCUi6YRVOLCZZNGuJCIKwkSRLiQCusrykWjQRAhIWlQ1IUSTbBBUmwRW7XSbXdmd+frdfN7NmffzDZrksm8eZ7zno//Oed/zmRnv7CdBXwGgCmfS0AGtIEcqAKNgnwG9CjT7qawsgCjGdAMBssaxN9KkOmE+8bJlC7EMCrrK3xLojBj1Cc03tKB5FxVmf9tuAqcAqwEVgPrgPOAszTyL/Cj3++AP4HJYLglIvlCDGfeVYFB4BZgM3Ct0f8F1I18DXCdBr4F3gI+A4541lJnRGGO4ZKXGbBUofXAPcAW4DDwKrAPGAWO6cQZwAoduwJ4AngH2CUCqRb6gZrPWbeIe63ES4BHgVXAHuAD4IB5TfnNjexn4CvgcmArcBOwHHgwQN8MweXlZVuGsgL0i4BLgfuN+BlgGBhRQUslmYp6jKQuKp8C48DtOnJQdBo6mid4U9WWQ17vAm4AngN2A39bmb2hr9cBa0M95MC0Rt4FnjeAbcCSYGs2ryn8qgo2WCxfCnHN845RVYGrzOXjwJBnVY33KPc28AWwXeSqgQfmeFExkq1W8hvARIEYBnXqbuB64GrzOKTSlrmvA8eBT4R4I3BaQHY22gEPVgIX2pPfeDcdnLoReMDiOW7ONwIPC2silpb3B4DvgWsstsRyWSn0bQc439b4BRgz2n7vLgN26PluYL9ttRM4E3gIOFfDi410DPja81MDwlmpkO+lVvVPgfp6dOhJ4Bzgaat8GvhdJ16S1YZFbSrQ6B8GsFpEZoA8VWMteNQMkycVVcdiOwx8LAoNa6AMvG9e11v5Je97dKBfvemTFwkk9Wmvxvptj0PAYzrTAk43Pcu8Hwde870Jf/uUSYU7oc4K0KyEPk45actWVZFo6VAtMBtC1gmEUlMuUWTH3F9gof2jbKlIIB2hHJNxVgXBxLV5IJDF3i1KlWo0fUHvEqn3hzA0smg4zcsjDoEVwCaNJbhqhWGSclYvLAwz/g7a58uBz0PEbUJfpblZB97T6K2S/z4V5Spt6OBeq3bc9+Jm0mcH3AEcVcexULRzmCvtRyNS3cXAzRZQOexOuYWyV4VTGmoYxIBp2iH97jKAZrAxOxZT2yTIX3bruE3IHnHTmAztdbTQEX3KrnGGbwJedGBMxWhjO3XCy8hIT+nINvvxQ+CjMIerpicXuQGHx30y1R7gFR1sdlt94kGzUOE7Zad7gSuBOyWSg+Y2rUYXGeEGR+iwQ2Y0tFzXZa9TyHXK6ag5GjHfmx0KtRBtWggngDeB122feujxedfbcsFgO+zFNWlyP/CsMK61f6fN+6/Ab6IzXVjySoXA5hju8TIZz8KLNft50uFxSPlKeKcd0lQq/HvonCziqUAC7cIinwtbJQyHqbAqEbbTdpo+OpfN94+iEgymfPWHTbLP54TACRWWhTQu/Y2gKwu57RQrOhqO/4XqochqXZyd6XI2HfKZzwdv/PwH5PZ/1L9+4jIAAAAASUVORK5CYII=" style="left:17px;top:33px" width="30" height="30" alt=""><div class="nm" style="top:36px">CRISTHIAN DAVID HURTADO SANCHEZ</div><div class="nm" style="top:61px;font-weight:400">De</div><div class="am" style="top:48px">$ 70.000,<small>00</small></div></div>
-      <div class="card mvc neg" style="top:439px" data-n="anthropic claude sub"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAEdklEQVR42nWXW4xdcxTGf2fvfc5cdKaYCuWlqWjFJUjcXhpxT4lBgiARHnjAgyLahyaVuASJB8GjxO1FUqlI0SJF3Zo0VKQlSolqMSntqE5n5szsi5dvTb78nZlkZ+999t7rW+tba31rTeut5dfmQAPU9P5rAQVQApnuMz2rdC6Arq77dI77fmA6NVr0AM1lvLHrrsDiiG/iuwboyJFZs132Ao2HEVVHL0YUma4rYACYEUCjZ20BuxMehDvZ9AKuBezUhTOVRd0GhoGlwBJR2AWmgH3AfuCwnEd2cwU0mYIXRlVpuesXZZlydhxwGTAKnAkslMFa4GPAHmAT8AEwLmdzOTYv1RFtO8npMHABsA44SXTvAL5RdH1y4HzgIuAqYAvwKrBN7zAf1f4X9BSK+hpgrQDfADYCexVF5Lxfz04GbgLuBJYBTwPvJAXW9ALOFWWu40bgJUWwBvhF9LdlKIpnUg7vBHYDnwAPAU8JaJPAG7HaB0w7cGPttRJYJSPPKspZHVVSyQVwxGx8pt8fB54EDgGfi6E8+juzCo4PFwH3qKBeBL7Uy9NG1RBwNXC59XCkagrYKqoHgXuBxYnwzNHVNvAbgHOBV0Sz5yhU7FjgduAuORi5rgXWUXW/DFyh4ss9UJe+jj5aARwE3hVoYWkYsP4uRV+h+0EBT8gJlN8x4EqxVIUqZno58nYqcBrwLfCHmJgEFhiNuQnPjEVyyFg7KJt7gK8V8YnW23MRx99StcX38rw2wR8SQBTZAhmp1e9tCUvbpHIW+FF1c4p+r724ojiGdT1mVGbACcD9Uq5+o/+I7ivgOuBugQSLNfCbbI+Yo1lhwDEgJky5QlDawB0CXAXsklODon8F8Iyk8s2ExSFzIlLRiYgndP5bTizRiwPmzPOq7jXS7aNi4mJJ6mHgOeAfUY7Jbq7nMYTKIplGe4G/gHPk6ZQoHVd71cBq4AGr6LXA8QLfILaOsQFznoptTMAFUHofl8CfwHfAGarurk2iLvC6hCFTpY6IldXAejkTLdUHLBfwduCAzewmM8WJDz6Ux6M6+8gM8MeU5wPAExoeMyYg0TbXq/o3KwVzM7+wlolVZaPU62YJ/3rbIobl3GadO1K3So6FyhVSrNuAj4GvbJoBtPJbFy3z6YR6bxI4W8c+4Hf9Pi1qM+BnHTG/+006LwUelr116uXKdrm5dspluKN8v6/rF4BHFMluFd5ssjKFnEbbXaKRuFDf7kiWyRZAROwbQlcPfwJ+0Ii8RYPhqCiLHPap+kckt/epyv8FHgXek6NlshA2heU3S1beGeAj5fJBbSOjqvqdMh46fSFwlgppK/Aa8IVAYwb3XPZKa3hfbSdkaJcoXAmcrjbxSfUr8Kk6YoucymzDnHfZy5P1tjYWSrXNBuBtTZnFtgJNC2jcBKey9mM+4Cy5r5LFvBFI5Gq/VKhlTLkWxB5e99ou04jTRb6VUN81VmorwJb9npujLWOrnm+9bSWRxv9MlQqso96cSjbSKqmPVA9Kc+J/wP8BB/CLgp6QVtEAAAAASUVORK5CYII=" style="left:17px;top:33px" width="30" height="30" alt=""><div class="nm" style="top:36px">ANTHROPIC CLAUDE SUB</div><div class="nm" style="top:61px;font-weight:400">Pago en</div><div class="am" style="top:48px">-$ 68.139,<small>27</small></div></div>
-    </div>
+    <div id="mlist"></div>
     <div class="t c" id="mas-empty" style="display:none;left:50%;top:420px;font-size:19px;color:#7a727a !important">No hay más movimientos</div>
     </div>
   </div>
@@ -512,8 +516,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div id="me-title" style="font-size:29px;font-weight:700;margin:6px 0 18px">Nuevo movimiento</div>
       <div class="fl">Tipo</div>
       <div style="display:flex;gap:10px;margin-bottom:16px"><button class="pill" id="me-out" style="flex:1">Envío / pago</button><button class="pill" id="me-in" style="flex:1">Recibido</button></div>
-      <div class="fl">Nombre que se muestra</div><input class="in2" id="me-name" maxlength="40" autocomplete="off" placeholder="Ej. Cristhian Hurtado">
-      <div class="fl">Detalle (debajo del nombre)</div><input class="in2" id="me-sub" maxlength="30" autocomplete="off" placeholder="Ej. Envío, De, Pago en">
+      <div class="fl">Nombre que se muestra</div><input class="in2" id="me-name" maxlength="40" autocomplete="off" placeholder="">
+      <div class="fl">Detalle (debajo del nombre)</div><input class="in2" id="me-sub" maxlength="30" autocomplete="off" placeholder="">
       <div class="fl">Monto</div><input class="in2" id="me-amt" inputmode="decimal" autocomplete="off" placeholder="$ 0,00">
       <div class="fl">Número Nequi (comprobante)</div><input class="in2" id="me-phone" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="300 000 0000">
       <div class="fl">Fecha y hora (comprobante)</div><input class="in2" id="me-date" type="datetime-local">
@@ -2353,7 +2357,26 @@ return qrcode;
     current=id;document.body.classList.toggle('home',id==='s-home');
   }
   /* ---- PWA: service worker e instalación ---- */
-  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+  /* Auto-actualización: cuando se publica una versión nueva (push a GitHub), la app se
+     actualiza sola, sin desinstalar. El SW nuevo se instala, toma control y recarga. */
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+    var swReloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(swReloaded)return;swReloaded=true;location.reload()});
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      function apply(){if(reg.waiting){toast('Nueva versión disponible, actualizando…');reg.waiting.postMessage({type:'SKIP_WAITING'})}}
+      reg.addEventListener('updatefound',function(){var nw=reg.installing;if(nw)nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)apply()})});
+      if(reg.waiting&&navigator.serviceWorker.controller)apply();
+      setInterval(function(){reg.update().catch(function(){})},60000);
+    }).catch(function(){});
+  }
+  /* Señal de versión: version.json cambia en cada push y dispara la actualización. */
+  (function(){var cur=null;function check(){fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    if(cur===null){cur=j.version;return}
+    if(j.version&&j.version!==cur){cur=j.version;
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(reg){reg?reg.update():location.reload()});
+      else location.reload();
+    }}).catch(function(){})}
+    check();setInterval(check,60000);})();
   var deferredPrompt=null;
   function isStandalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
   function updInstall(){var b=document.getElementById('opt-install');if(b)b.style.display=isStandalone()?'none':''}
@@ -2525,13 +2548,21 @@ return qrcode;
   }
   /* Movimientos: pestañas Hoy / Más Movimientos y búsqueda */
   function filterMov(){
-    var q=$('q-mov').value.trim().toLowerCase(),hoy=$('b-hoy').classList.contains('on');
-    document.querySelectorAll('#mlist .card').forEach(function(c){c.style.display=hoy&&c.dataset.n.indexOf(q)>-1?'':'none'});
-    $('mas-empty').style.display=hoy?'none':'';$('lbl-mov').textContent=hoy?'Hoy':'Anteriores';
+    var q=$('q-mov').value.trim().toLowerCase(),hoy=$('b-hoy').classList.contains('on'),k=0,shown=0;
+    document.querySelectorAll('#mlist .card').forEach(function(c){
+      var m=findMov(c.dataset.id),inTab=m?(hoy?isRecent(m):!isRecent(m)):hoy;
+      if(inTab&&c.dataset.n.indexOf(q)>-1){c.style.display='';c.style.top=(328+111*k)+'px';k++;shown++;}
+      else c.style.display='none';
+    });
+    $('lbl-mov').textContent=hoy?'Hoy':'Anteriores';
+    var empty=$('mas-empty');
+    empty.textContent=hoy?'No hay movimientos de hoy':'No hay más movimientos';
+    empty.style.top=(328+111*k+22)+'px';empty.style.display=shown?'none':'';
   }
   function setHoy(h){$('b-hoy').classList.toggle('on',h);$('b-mas').classList.toggle('on',!h);filterMov()}
   $('b-hoy').onclick=function(){setHoy(true)};$('b-mas').onclick=function(){setHoy(false)};
   $('q-mov').addEventListener('input',filterMov);
+  setInterval(filterMov,60000);
   /* Servicios: búsqueda de categorías */
   $('q-serv').addEventListener('input',function(){
     var q=this.value.trim().toLowerCase();
@@ -2653,10 +2684,15 @@ return qrcode;
   if(!Array.isArray(MOVL)){
     var old=[];try{old=JSON.parse(localStorage.getItem('nequi_movs')||'[]')||[]}catch(e){}
     var t0=Date.now();
-    MOVL=old.slice().reverse().map(function(m,i){return {id:'m'+t0+i,name:m.name,sub:'Envío',amount:m.amount,type:'out',phone:'',ts:t0,ref:newRef()}});
-    MOVL.push({id:'m'+t0+'a',name:'CRISTHIAN DAVID HURTADO SANCHEZ',sub:'De',amount:70000,type:'in',phone:'3058905802',ts:t0,ref:newRef()});
-    MOVL.push({id:'m'+t0+'b',name:'ANTHROPIC CLAUDE SUB',sub:'Pago en',amount:68139.27,type:'out',phone:'',ts:t0,ref:newRef()});
+    MOVL=old.slice().reverse().map(function(m,i){return {id:'m'+t0+i,name:m.name,sub:'Envío',amount:m.amount,type:'out',phone:'',ts:t0,ref:newRef(),createdAt:t0}});
   }
+  /* No mostrar los registros de demostración que venían precargados. */
+  MOVL=MOVL.filter(function(m){var n=String(m.name||'').toLocaleUpperCase();return n!=='CRISTHIAN DAVID HURTADO SANCHEZ'&&n!=='ANTHROPIC CLAUDE SUB'});
+  try{localStorage.removeItem('nequi_movs');localStorage.setItem('nequi_movlist',JSON.stringify(MOVL))}catch(e){}
+  /* createdAt = cuándo se creó el movimiento (no editable). A las 24 h pasa a "Más Movimientos". */
+  MOVL.forEach(function(m){if(!m.createdAt)m.createdAt=m.ts||Date.now()});
+  var DAY_MS=86400000;
+  function isRecent(m){return (Date.now()-(m.createdAt||m.ts||0))<DAY_MS}
   function saveMovs(){try{localStorage.setItem('nequi_movlist',JSON.stringify(MOVL))}catch(e){}}
   function amtHtml(m){var a=money(m.amount);return (m.type==='out'?'-':'')+'$ '+a.i+',<small>'+a.d+'</small>'}
   function renderMovs(){
@@ -2717,7 +2753,7 @@ return qrcode;
     var ts=new Date($('me-date').value).getTime();if(!isFinite(ts))ts=Date.now();
     var ref=$('me-ref').value.trim().toUpperCase()||newRef();
     var o={name:name,sub:$('me-sub').value.trim()||(ETYPE==='in'?'De':'Envío'),amount:amt,type:ETYPE,phone:digits($('me-phone').value),ts:ts,ref:ref};
-    if(EDIT){applyBal(EDIT,-1);Object.assign(EDIT,o);o=EDIT}else{o.id='m'+Date.now();MOVL.unshift(o);EDIT=o}
+    if(EDIT){applyBal(EDIT,-1);Object.assign(EDIT,o);o=EDIT}else{o.id='m'+Date.now();o.createdAt=Date.now();MOVL.unshift(o);EDIT=o}
     applyBal(o,1);
     saveMovs();renderMovs();renderMgr();return o;
   }
@@ -2732,7 +2768,7 @@ return qrcode;
       BALANCE=Math.round((BALANCE-SEND.amount)*100)/100;
       try{localStorage.setItem('nequi_balance',String(BALANCE))}catch(e){}
       renderBal();
-      var mv={id:'m'+now.getTime(),name:name,sub:'Envío',amount:SEND.amount,type:'out',phone:SEND.phone,ts:now.getTime(),ref:ref};MOVL.unshift(mv);saveMovs();renderMovs();
+      var mv={id:'m'+now.getTime(),name:name,sub:'Envío',amount:SEND.amount,type:'out',phone:SEND.phone,ts:now.getTime(),ref:ref,createdAt:now.getTime()};MOVL.unshift(mv);saveMovs();renderMovs();
       showRcpt(mv,false);
     });
   };
@@ -2756,6 +2792,37 @@ return qrcode;
   $('cel-list').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;CONTACTS.splice(+b.dataset.i,1);saveContacts();renderCel();toast('Persona eliminada')});
   applyProfile();
 })();
+
+  /* Pull-to-refresh: el contenido baja siguiendo el dedo y al soltar se actualiza. */
+  (function(){
+    var home=$('s-home'),stage=home&&home.querySelector('.stage');
+    if(!home||!stage)return;
+    var startY=0,delta=0,tracking=false,threshold=92,busy=false;
+    function active(){return home.classList.contains('active')&&current==='s-home'}
+    home.addEventListener('touchstart',function(e){
+      if(!active()||busy||!e.touches||e.touches.length!==1)return;
+      var t=e.touches[0];
+      /* Solo desde el borde superior: no interfiere con los carruseles horizontales. */
+      if(t.clientY>Math.max(110,innerHeight*.22))return;
+      startY=t.clientY;delta=0;tracking=true;
+    },{passive:true});
+    home.addEventListener('touchmove',function(e){
+      if(!tracking||!active()||!e.touches||e.touches.length!==1)return;
+      var dy=e.touches[0].clientY-startY;
+      if(dy<=0){delta=0;stage.style.setProperty('--pull-y','0px');home.classList.remove('is-pulling','pull-active');return;}
+      delta=Math.min(118,dy*.72);
+      if(delta>4){e.preventDefault();home.classList.add('is-pulling');stage.style.setProperty('--pull-y',delta+'px');}
+      home.classList.toggle('pull-active',delta>=20);
+    },{passive:false});
+    function finish(){
+      if(!tracking)return;tracking=false;home.classList.remove('is-pulling');
+      if(delta>=threshold*.72&&!busy){busy=true;stage.style.setProperty('--pull-y','78px');home.classList.add('pull-active');setTimeout(function(){location.reload()},650);}
+      else{stage.style.setProperty('--pull-y','0px');home.classList.remove('pull-active');}
+      delta=0;
+    }
+    home.addEventListener('touchend',finish,{passive:true});
+    home.addEventListener('touchcancel',finish,{passive:true});
+  })();
 </script>
 </body>
 </html>
