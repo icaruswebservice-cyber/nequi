@@ -2672,6 +2672,8 @@ return qrcode;
   /* ---- Movimientos (datos editables) ---- */
   var ICON={};
   (function(){var p=document.querySelector('#mlist .mvc.pos img'),n=document.querySelector('#mlist .mvc.neg img');ICON.in=p?p.src:'';ICON.out=n?n.src:''})();
+  /* Iconos: verde (flecha arriba) = recibido, rojo (flecha abajo) = enviado */
+  ICON.in='data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20stroke%3D%22%231b9a5d%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%2214%22%2F%3E%3Cpath%20d%3D%22M15%208.5V21.5M8.7%2014.8L15%208.5L21.3%2014.8%22%2F%3E%3C%2Fsvg%3E';ICON.out='data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2030%2030%22%20fill%3D%22none%22%20stroke%3D%22%23cc3a56%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%2214%22%2F%3E%3Cpath%20d%3D%22M15%2021.5V8.5M8.7%2015.2L15%2021.5L21.3%2015.2%22%2F%3E%3C%2Fsvg%3E';
   var MOVL=null;try{MOVL=JSON.parse(localStorage.getItem('nequi_movlist')||'null')}catch(e){}
   if(!Array.isArray(MOVL)){
     var old=[];try{old=JSON.parse(localStorage.getItem('nequi_movs')||'[]')||[]}catch(e){}
