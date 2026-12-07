@@ -1,14 +1,12 @@
 {
-  "name": "Nequi",
-  "short_name": "Nequi",
-  "description": "Nequi",
-  "id": "./",
+  "name": "Patio · Billetera de demostración",
+  "short_name": "Patio",
   "start_url": "./",
   "scope": "./",
+  "id": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#1f0020",
+  "background_color": "#edf3ed",
+  "theme_color": "#edf3ed",
   "lang": "es",
   "icons": [
     {
