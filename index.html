@@ -2819,13 +2819,8 @@ return qrcode;
     qrBox.setAttribute('role','img');
     qrBox.setAttribute('aria-label',withdrawal?'QR del retiro de prueba':'Código QR del comprobante');
     if(withdrawal){
-      var qr=qrcode(0,'M');
-      qr.addData(['SIMULACION DERIV',m.id,m.ref,m.amount.toFixed(2)+' '+(m.currency||'USD'),
+      qrBox.innerHTML=qrSvg(['SIMULACION DERIV',m.id,m.ref,m.amount.toFixed(2)+' '+(m.currency||'USD'),
         new Date(m.ts).toISOString()].join('|'));
-      qr.make();
-      qrBox.innerHTML=qr.createSvgTag({cellSize:4,margin:16});
-      var svg=qrBox.querySelector('svg');
-      svg.setAttribute('width','178');svg.setAttribute('height','178');
     }else{
       qrBox.innerHTML=cash?'':qrSvg(m.ref+'|'+m.phone);
     }
