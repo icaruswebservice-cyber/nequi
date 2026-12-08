@@ -269,6 +269,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .test-withdrawal-list dd{margin:0}
 .test-withdrawal-list .test-withdrawal-countdown{margin:.35rem 0 .55rem;font-weight:600;color:#284d7a}
 .test-withdrawal-list .test-withdrawal-countdown.pending{color:#6c4c17}
+#withdrawal-receipt{margin:84px 28px 32px;padding:28px;background:#f4f8ff;color:#182e50;border:1px solid #c8d7ef;border-radius:12px}
+#withdrawal-receipt h2{font-size:30px;margin:0 0 12px}
+#withdrawal-receipt p,#withdrawal-receipt dl{font-size:21px;line-height:1.45}
+#withdrawal-receipt dt{margin-top:16px}
+#withdrawal-receipt dd{margin:0;font-weight:700}
+#withdrawal-receipt button{margin-top:12px;padding:12px 24px;border:1px solid #284d7a;border-radius:8px;color:#182e50;background:white;font-size:20px}
 .test-withdrawal-list summary{cursor:pointer;color:#284d7a;font-size:17px}
 
 </style>
@@ -565,6 +571,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="rc rl" style="left:44px;top:804px">Referencia</div><div class="rc rv" id="c-ref" style="left:44px;top:830px"></div>
     <div class="rc rl" style="left:44px;top:877px">¿De dónde salió la plata?</div><div class="rc rv" style="left:44px;top:903px">Disponible</div>
     <button class="pk" id="c-ok" style="left:58px;width:476px;top:956px;height:65px">Listo</button>
+  </div></div>
+
+  <div class="pg fp" id="pg-withdrawal-receipt"><div class="cc">
+    <section id="withdrawal-receipt" aria-labelledby="withdrawal-receipt-title">
+      <h2 id="withdrawal-receipt-title">Comprobante simulado</h2>
+      <p>Retiro de prueba de Deriv · Sin movimiento de dinero.</p>
+      <dl>
+        <dt>De</dt><dd>TRANSF DE COLPROCESA S.A.S.</dd>
+        <dt>¿Cuánto?</dt><dd id="withdrawal-receipt-amount"></dd>
+        <dt>Número Nequi</dt><dd>311 600 6697</dd>
+        <dt>Fecha (Bogotá)</dt><dd id="withdrawal-receipt-date"></dd>
+        <dt>Referencia</dt><dd id="withdrawal-receipt-reference"></dd>
+      </dl>
+      <button type="button" data-back="pg-withdrawal-receipt">Volver a movimientos</button>
+    </section>
   </div></div>
 
   <!-- Código QR (hoja) -->
@@ -2654,7 +2675,7 @@ return qrcode;
   function maskWord(w){return w.slice(0,3)+new Array(Math.max(w.length-3,0)+1).join('*')}
   function maskName(full){var p=nameParts(full);return [p.first,p.ap].filter(Boolean).map(maskWord).join(' ')}
   function fmtMoney(n){var m=money(n);return '$ '+m.i+','+m.d}
-  var FPS=['pg-send','pg-form','pg-review','pg-rcpt','pg-qr','pg-saca','pg-bre','pg-cel'];
+  var FPS=['pg-send','pg-form','pg-review','pg-rcpt','pg-withdrawal-receipt','pg-qr','pg-saca','pg-bre','pg-cel'];
   function openFP(id){$(id).classList.remove('show');void $(id).offsetWidth;$(id).classList.add('show')}
   function closeFP(id){$(id).classList.remove('show')}
   function closeAllFP(){FPS.forEach(closeFP)}
@@ -2744,7 +2765,7 @@ return qrcode;
   var DAY_MS=86400000;
   function isRecent(m){return (Date.now()-(m.createdAt||m.ts||0))<DAY_MS}
   function saveMovs(){try{localStorage.setItem('nequi_movlist',JSON.stringify(MOVL))}catch(e){}}
-  function amtHtml(m){var a=money(m.amount);return (m.type==='out'?'-':'')+(m.demo?'USD ':'$ ')+a.i+',<small>'+a.d+'</small>'}
+  function amtHtml(m){var a=money(m.amount);return (m.type==='out'?'-':'')+(m.demo&&m.currency!=='COP'?'USD ':'$ ')+a.i+',<small>'+a.d+'</small>'}
   var demoMovs=[],linkedDemoMovs=[],demoTimer;
   function refreshDemoMovs(){
     clearTimeout(demoTimer);
@@ -2758,8 +2779,10 @@ return qrcode;
         (w.status!=='Procesando'&&w.status!=='Completado'))return;
       seen.add(w.id);
       if(w.doneAt>now){next=Math.min(next,w.doneAt);return}
-      demoMovs.push({id:'deriv-'+w.id,name:'Deriv',sub:'Retiro simulado',amount:w.amount,
-        type:'in',phone:'',ts:w.doneAt,createdAt:w.doneAt,ref:w.id,demo:true});
+      var grossCents=Math.round(w.amount*100);
+      var feeCents=Math.floor((grossCents*15+50)/100);
+      demoMovs.push({id:'deriv-'+w.id,name:'Deriv',sub:'Retiro simulado',amount:(grossCents-feeCents)/100,
+        type:'in',ts:w.doneAt,createdAt:w.doneAt,ref:'M'+w.id.slice(-8).padStart(8,'0'),demo:true});
     });
     demoMovs.sort(function(a,b){return b.ts-a.ts});
     if(next<Infinity)demoTimer=setTimeout(refreshDemoMovs,Math.min(2147483647,next-now));
@@ -2772,24 +2795,34 @@ return qrcode;
     $('mlist').innerHTML=h;filterMov();
   }
   function findMov(id){return demoMovs.concat(linkedDemoMovs,MOVL).find(function(m){return m.id===id})||null}
+  var withdrawalDate = new Intl.DateTimeFormat('es-CO', {
+    dateStyle:'long',timeStyle:'short',timeZone:'America/Bogota'
+  });
+  function showWithdrawalReceipt(m){
+    var amount=m.currency==='COP'?fmtMoney(m.amount)+' COP estimados':'USD '+fmtIn(m.amount);
+    $('withdrawal-receipt-amount').textContent=amount;
+    $('withdrawal-receipt-date').textContent=withdrawalDate.format(m.ts);
+    $('withdrawal-receipt-reference').textContent=m.ref;
+    openFP('pg-withdrawal-receipt');
+    $('withdrawal-receipt').querySelector('button').focus();
+  }
   var RC_LIST=false;
   function showRcpt(m,fromList){
     RC_LIST=fromList;var inn=m.type==='in';
     var color=inn?'#15905a':'#d9344f';
-    $('c-st').textContent=inn?(m.demo?'Envio Recibido':'Envio Recibido'):'Envío Realizado';
+    $('c-st').textContent=inn?'Envio Recibido':'Envío Realizado';
     $('c-st').style.color=color;$('c-status-icon').setAttribute('stroke',color);
     $('c-status-icon').querySelector('path').setAttribute('d',inn?'M6 10l2.6 2.6L14 7.5':'M10 5.5v8M6.5 10.5l3.5 3.5 3.5-3.5');
     $('c-pl').textContent=inn?'De':'Para';
-    $('c-para').textContent=m.name;$('c-amt').textContent=m.demo?'USD '+fmtIn(m.amount):fmtMoney(m.amount);$('c-cel').textContent=m.phone?fmtPhone(m.phone):'—';
+    $('c-para').textContent=m.name;$('c-amt').textContent=fmtMoney(m.amount);$('c-cel').textContent=m.phone?fmtPhone(m.phone):'—';
     $('c-date').textContent=fmtDate(new Date(m.ts));$('c-ref').textContent=m.ref;
-    var qrData=m.demo?'SIMULADO|'+m.ref:m.ref+'|'+m.phone;
     var qrBox=$('qrbox');
     qrBox.setAttribute('role','img');
-    qrBox.setAttribute('aria-label',m.demo?'Código QR del comprobante simulado':'Código QR del comprobante');
-    qrBox.innerHTML=qrSvg(qrData);
+    qrBox.setAttribute('aria-label','Código QR del comprobante');
+    qrBox.innerHTML=qrSvg(m.ref+'|'+m.phone);
     openFP('pg-rcpt');
   }
-  $('mlist').addEventListener('click',function(e){var c=e.target.closest('.mvc');if(!c)return;var m=findMov(c.dataset.id);if(m)showRcpt(m,true)});
+  $('mlist').addEventListener('click',function(e){var c=e.target.closest('.mvc');if(!c)return;var m=findMov(c.dataset.id);if(m){if(m.demo)showWithdrawalReceipt(m);else showRcpt(m,true)}});
   /* gestor en el perfil */
   function renderMgr(){
     var h='';MOVL.forEach(function(m){
@@ -2844,9 +2877,13 @@ return qrcode;
   window.addEventListener('pageshow',refreshDemoMovs);
   window.addEventListener('nequi:test-withdrawals',function(e){
     linkedDemoMovs=e.detail.map(function(item){
+      // Derivar los ocho dígitos del UUID aleatorio del retiro mantiene la referencia al recargar.
+      var randomDigits=BigInt('0x'+item.reference.slice(-12))%100000000n;
+      var hasCop=Number.isFinite(item.estimatedCop);
       return {id:'linked-'+encodeURIComponent(item.reference),name:'Deriv',sub:'Retiro simulado',
-        amount:item.netCents/100,type:'in',phone:'',ts:item.availableAt,createdAt:item.availableAt,
-        ref:item.reference,demo:true};
+        amount:hasCop?item.estimatedCop:item.netCents/100,currency:hasCop?'COP':'USD',
+        type:'in',ts:item.availableAt,createdAt:item.availableAt,
+        ref:'M'+String(randomDigits).padStart(8,'0'),demo:true};
     });
     renderMovs();
   });
@@ -2920,6 +2957,6 @@ return qrcode;
 </script>
 
 
-<script type="module" src="./conexion-pruebas.js?v=15"></script>
+<script type="module" src="./conexion-pruebas.js?v=16"></script>
 </body>
 </html>

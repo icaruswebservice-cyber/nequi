@@ -99,8 +99,8 @@ function publishCompletedMovements() {
     for (const item of withdrawalHistory.values()) {
         const availableAt = Date.parse(item.availableAt);
         if (Number.isFinite(availableAt) && availableAt <= serverNow &&
-            Number.isFinite(item.netCents) && item.netCents > 0 && typeof item.reference === 'string') {
-            completed.push({ reference: item.reference, netCents: item.netCents, availableAt });
+            Number.isFinite(item.netCents) && item.netCents > 0 && /^PRUEBA-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(item.reference)) {
+            completed.push({ reference: item.reference, netCents: item.netCents, estimatedCop: item.estimatedCop, availableAt });
         }
     }
     const serialized = JSON.stringify(completed);
@@ -273,6 +273,12 @@ loadMore.addEventListener('click', () => {
     if (connection?.deviceKey && olderCursor) run(() => refreshActivity(true));
 });
 document.getElementById('profile').addEventListener('click', refresh);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        if (withdrawalHistory.size) renderCountdowns(true);
+        refresh();
+    }
+});
 setInterval(() => {
     if (!document.hidden && withdrawalHistory.size) renderCountdowns(true);
 }, 1000);
