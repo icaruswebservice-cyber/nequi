@@ -2819,8 +2819,8 @@ return qrcode;
     qrBox.setAttribute('role','img');
     qrBox.setAttribute('aria-label',withdrawal?'QR del retiro de prueba':'Código QR del comprobante');
     if(withdrawal){
-      qrBox.innerHTML=qrSvg(['SIMULACION DERIV',m.id,m.ref,m.amount.toFixed(2)+' '+(m.currency||'USD'),
-        new Date(m.ts).toISOString()].join('|'));
+      qrBox.innerHTML=qrSvg(['PRUEBA',m.ref,m.amount.toFixed(2)+' '+(m.currency||'USD'),
+        new Date(m.ts).toISOString().replace(/\.\d{3}Z$/,'Z')].join('|'));
     }else{
       qrBox.innerHTML=cash?'':qrSvg(m.ref+'|'+m.phone);
     }
