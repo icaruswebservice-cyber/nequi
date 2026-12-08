@@ -16,6 +16,9 @@ const pendingSection = document.getElementById('test-withdrawal-pending');
 const pendingRecords = document.getElementById('test-withdrawal-pending-records');
 const records = document.getElementById('test-withdrawal-records');
 const emptyRecords = document.getElementById('test-withdrawal-empty');
+const loadMore = document.getElementById('test-withdrawal-more');
+const withdrawalHistory = new Map();
+let olderCursor;
 const money = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pesos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 const rate = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 6 });
@@ -61,6 +64,9 @@ function showConnection(linked) {
         records.replaceChildren();
         pendingSection.hidden = true;
         emptyRecords.hidden = false;
+        loadMore.hidden = true;
+        withdrawalHistory.clear();
+        olderCursor = undefined;
         displayedReferences = null;
     }
     issued.textContent = pending ? connection.code : '';
@@ -69,7 +75,7 @@ function showConnection(linked) {
 
 async function run(action) {
     if (busy) return;
-    busy = generate.disabled = remove.disabled = true;
+    busy = generate.disabled = remove.disabled = loadMore.disabled = true;
     try {
         await action();
     } catch (error) {
@@ -81,7 +87,7 @@ async function run(action) {
         status.textContent = error.status ? error.message : 'La conexión de prueba no está disponible.';
         summary.textContent = 'Estado de prueba sin confirmar';
     } finally {
-        busy = generate.disabled = remove.disabled = false;
+        busy = generate.disabled = remove.disabled = loadMore.disabled = false;
     }
 }
 
@@ -112,10 +118,23 @@ function renderCountdowns(announce = false) {
     }
 }
 
-async function refreshActivity() {
+async function refreshActivity(older = false) {
     try {
-        const { records: items, serverTime } = await request('activity', { deviceKey: connection.deviceKey });
+        const { records: pageRecords, nextCursor, serverTime } = await request('activity', {
+            deviceKey: connection.deviceKey,
+            ...(older ? { before: olderCursor } : {}),
+        });
         activityClockOffset = (Number.isFinite(serverTime) ? serverTime : Date.now()) - performance.now();
+        if (!older && !pageRecords.some(item => withdrawalHistory.has(item.reference))) {
+            // A reset or an entirely new first page needs a new pagination anchor.
+            withdrawalHistory.clear();
+            olderCursor = undefined;
+        }
+        if (older || olderCursor === undefined) olderCursor = nextCursor ?? null;
+        loadMore.hidden = !olderCursor;
+        for (const item of pageRecords) withdrawalHistory.set(item.reference, item);
+        const items = [...withdrawalHistory.values()].sort((a, b) =>
+            Date.parse(b.availableAt) - Date.parse(a.availableAt) || a.reference.localeCompare(b.reference));
         const references = items.map(item => item.reference).join(',');
         if (references === displayedReferences) {
             renderCountdowns(true);
@@ -127,9 +146,11 @@ async function refreshActivity() {
             ? (previous === null ? '' : 'Actividad de prueba actualizada.')
             : 'Aún no hay solicitudes de prueba.';
         const usd = cents => 'USD ' + money.format(cents / 100);
+        const opened = new Set([...activity.querySelectorAll('li details[open]')].map(detail => detail.parentElement.dataset.reference));
         records.replaceChildren();
         pendingRecords.replaceChildren(...items.map(item => {
             const entry = document.createElement('li');
+            entry.dataset.reference = item.reference;
             const title = document.createElement('strong');
             title.textContent = item.estimatedCop == null ? 'Retiro de prueba · ' + usd(item.netCents)
                 : 'Retiro de prueba · COP ' + pesos.format(item.estimatedCop) + ' estimados';
@@ -139,6 +160,7 @@ async function refreshActivity() {
             counter.dataset.availableAt = String(Date.parse(item.availableAt));
 
             const detail = document.createElement('details');
+            detail.open = opened.has(item.reference);
             const heading = document.createElement('summary');
             heading.textContent = 'Detalle de la solicitud de prueba';
             const details = document.createElement('dl');
@@ -228,6 +250,9 @@ if (connection?.deviceKey && !connection.code) {
     generate.hidden = true;
     status.textContent = summary.textContent = 'Consultando la conexión de prueba…';
 }
+loadMore.addEventListener('click', () => {
+    if (connection?.deviceKey && olderCursor) run(() => refreshActivity(true));
+});
 document.getElementById('profile').addEventListener('click', refresh);
 setInterval(() => {
     if (!document.hidden && page.classList.contains('show')) renderCountdowns(true);

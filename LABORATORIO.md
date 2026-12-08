@@ -9,3 +9,5 @@ Para conectar los sitios desde sus menús, abre **Tu info → Estado de conexió
 Si el backend de TradeLab tiene Web Push configurado, selecciona **Abrir el panel para activar avisos** y concede permiso en la pestaña nueva. El aviso identifica el evento como simulación y abre su detalle.
 
 Los retiros simulados enviados desde TradeLab aparecen en **Actividad de prueba**, dentro del estado de conexión. El sitio muestra la solicitud en estado **Pendiente**, con el neto después del 15 %, su estimación de prueba en pesos y una cuenta regresiva de cuatro minutos. Al terminar el contador, el registro pasa de **Pendientes** a **Movimientos de prueba** dentro de la misma pantalla. El detalle conserva la referencia de prueba y las horas en Bogotá.
+
+Pulsa **Cargar retiros de prueba anteriores** para consultar el resto del historial de la vinculación activa. Los retiros nuevos aparecen automáticamente.
