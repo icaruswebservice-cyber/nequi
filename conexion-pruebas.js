@@ -3,6 +3,8 @@ const get = id => document.getElementById('lab-link-' + id);
 const page = get('page');
 const profile = document.getElementById('pg-info');
 const option = get('option');
+const movements = document.getElementById('pg-mov');
+const movementsOption = get('movements');
 const back = get('back');
 const status = get('status');
 const summary = get('summary');
@@ -12,6 +14,7 @@ const copy = get('copy');
 const remove = get('remove');
 const activity = document.getElementById('test-withdrawal-activity');
 const activityStatus = document.getElementById('test-withdrawal-status');
+const activityHeading = document.getElementById('test-withdrawal-heading');
 const records = document.getElementById('test-withdrawal-records');
 const money = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' });
@@ -19,6 +22,9 @@ let displayedReferences = null;
 const storageKey = 'nequi-test-connection';
 let connection;
 let busy = false;
+let returnPage = profile;
+let returnButton = option;
+let jumpToActivity = false;
 
 try { connection = JSON.parse(localStorage.getItem(storageKey)); } catch {}
 
@@ -122,20 +128,34 @@ function refresh() {
         if (linked && connection.code) save({ deviceKey: connection.deviceKey });
         else if (!linked && Date.now() >= (connection.expiresAt ?? 0)) save(null);
         showConnection(linked);
-        if (linked && page.classList.contains('show')) await refreshActivity();
+        if (linked && page.classList.contains('show')) {
+            await refreshActivity();
+            if (jumpToActivity && page.classList.contains('show')) {
+                jumpToActivity = false;
+                activityHeading.focus();
+            }
+        }
     });
 }
 
-option.addEventListener('click', () => {
-    profile.classList.remove('show');
+function openConnection(from, trigger) {
+    returnPage = from;
+    returnButton = trigger;
+    jumpToActivity = from === movements;
+    from.classList.remove('show');
     page.classList.add('show');
+    page.querySelector('.in').scrollTop = 0;
     back.focus();
     refresh();
-});
+}
+
+option.addEventListener('click', () => openConnection(profile, option));
+movementsOption.addEventListener('click', () => openConnection(movements, movementsOption));
 back.addEventListener('click', () => {
+    jumpToActivity = false;
     page.classList.remove('show');
-    profile.classList.add('show');
-    option.focus();
+    returnPage.classList.add('show');
+    returnButton.focus();
 });
 generate.addEventListener('click', () => run(async () => {
     save(await request('code'));
