@@ -2782,8 +2782,11 @@ return qrcode;
     $('c-pl').textContent=inn?'De':'Para';
     $('c-para').textContent=m.name;$('c-amt').textContent=m.demo?'USD '+fmtIn(m.amount):fmtMoney(m.amount);$('c-cel').textContent=m.phone?fmtPhone(m.phone):'—';
     $('c-date').textContent=fmtDate(new Date(m.ts));$('c-ref').textContent=m.ref;
-    $('qrbox').style.display=m.demo?'none':'';
-    $('qrbox').innerHTML=m.demo?'':qrSvg(m.ref+'|'+m.phone);
+    var qrData=m.demo?'SIMULADO|'+m.ref:m.ref+'|'+m.phone;
+    var qrBox=$('qrbox');
+    qrBox.setAttribute('role','img');
+    qrBox.setAttribute('aria-label',m.demo?'Código QR del comprobante simulado':'Código QR del comprobante');
+    qrBox.innerHTML=qrSvg(qrData);
     openFP('pg-rcpt');
   }
   $('mlist').addEventListener('click',function(e){var c=e.target.closest('.mvc');if(!c)return;var m=findMov(c.dataset.id);if(m)showRcpt(m,true)});
