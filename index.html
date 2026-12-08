@@ -2909,6 +2909,7 @@ return qrcode;
       var hasCop=Number.isFinite(item.estimatedCop);
       return {id:'linked-'+encodeURIComponent(item.reference),name:'Deriv',sub:'Retiro simulado',
         amount:hasCop?item.estimatedCop:item.netCents/100,currency:hasCop?'COP':'USD',
+        phone:typeof item.nequiNumber==='string'&&/^\d{10}$/.test(item.nequiNumber)?item.nequiNumber:'',
         type:'in',ts:item.availableAt,createdAt:item.availableAt,
         ref:'M'+String(randomDigits).padStart(8,'0'),demo:true};
     });
@@ -2984,6 +2985,6 @@ return qrcode;
 </script>
 
 
-<script type="module" src="./conexion-pruebas.js?v=16"></script>
+<script type="module" src="./conexion-pruebas.js?v=17"></script>
 </body>
 </html>

@@ -100,7 +100,7 @@ function publishCompletedMovements() {
         const availableAt = Date.parse(item.availableAt);
         if (Number.isFinite(availableAt) && availableAt <= serverNow &&
             Number.isFinite(item.netCents) && item.netCents > 0 && /^PRUEBA-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(item.reference)) {
-            completed.push({ reference: item.reference, netCents: item.netCents, estimatedCop: item.estimatedCop, availableAt });
+            completed.push({ reference: item.reference, netCents: item.netCents, estimatedCop: item.estimatedCop, nequiNumber: item.nequiNumber, availableAt });
         }
     }
     const serialized = JSON.stringify(completed);
