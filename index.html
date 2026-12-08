@@ -273,16 +273,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .test-withdrawal-list dd{margin:0}
 .test-withdrawal-list .test-withdrawal-countdown{margin:.35rem 0 .55rem;font-weight:600;color:#284d7a}
 .test-withdrawal-list .test-withdrawal-countdown.pending{color:#6c4c17}
-#pg-rcpt.withdrawal{background:#ecf5f3!important}
-#pg-rcpt.withdrawal .cc{
-  background:#f8fcfb url("./receipt-city.webp") center 235px / 540px 620px no-repeat!important;
-  border-top:8px solid #176862;
-  overflow-y:auto;
-}
-#pg-rcpt.withdrawal .hp,#pg-rcpt.withdrawal .receipt-balance{display:none}
-#pg-rcpt.withdrawal #qrbox{border-color:#438f86!important}
-#pg-rcpt.withdrawal #qrbox svg{display:block;width:100%;height:100%}
-#pg-rcpt.withdrawal #c-ok{top:892px!important;background:#176862;color:white}
 .test-withdrawal-list summary{cursor:pointer;color:#284d7a;font-size:17px}
 
 </style>
@@ -2809,24 +2799,23 @@ return qrcode;
     RC_LIST=fromList;
     var inn=m.type==='in',withdrawal=m.demo===true,cash=m.type==='withdrawal';
     var panel=$('pg-rcpt'),qrBox=$('qrbox');
-    var color=withdrawal?'#176862':inn?'#15905a':'#d9344f';
-    panel.classList.toggle('withdrawal',withdrawal);
+    var color=inn?'#15905a':'#d9344f';
     panel.classList.toggle('cash-detail',cash);
     $('c-source').textContent=cash?m.source:'Disponible';
     ['qrbox','c-qr-icon','c-qr-help','c-phone-label','c-cel'].forEach(function(id){$(id).toggleAttribute('hidden',cash)});
-    $('c-st').textContent=withdrawal?'Envío recibido':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
+    $('c-st').textContent=withdrawal?'Envío recibido · Prueba':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
     $('c-st').style.color=color;$('c-status-icon').setAttribute('stroke',color);
     $('c-status-icon').querySelector('path').setAttribute('d',inn?'M6 10l2.6 2.6L14 7.5':'M10 5.5v8M6.5 10.5l3.5 3.5 3.5-3.5');
     $('c-pl').textContent=withdrawal?'Pago de':cash?'Canal de retiro':inn?'De':'Para';
-    $('c-para').textContent=withdrawal?'TRANSF DE COLPROCESA S.A.S.':m.name;
+    $('c-para').textContent=m.name;
     var amount=fmtMoney(m.amount);
     if(withdrawal)amount=m.currency==='COP'?'≈ '+amount+' COP':'USD '+fmtIn(m.amount);
     $('c-amt').textContent=amount;
-    $('c-cel').textContent=withdrawal?'311 600 6697':m.phone?fmtPhone(m.phone):'—';
+    $('c-cel').textContent=m.phone?fmtPhone(m.phone):'—';
     $('c-date-label').textContent=withdrawal?'Fecha (Bogotá)':'Fecha';
     $('c-date').textContent=withdrawal?withdrawalDate.format(m.ts):fmtDate(new Date(m.ts));
     $('c-ref').textContent=m.ref;
-    $('c-qr-help').textContent=withdrawal?'escanea este qr con nequi para verificar tu envio al instante':'¡Escanea este QR con Nequi para verificar tu envío al instante!';
+    $('c-qr-help').textContent=withdrawal?'Escanea el QR para leer la referencia del retiro de prueba.':'¡Escanea este QR con Nequi para verificar tu envío al instante!';
     qrBox.setAttribute('role','img');
     qrBox.setAttribute('aria-label',withdrawal?'QR del retiro de prueba':'Código QR del comprobante');
     if(withdrawal){
@@ -2835,6 +2824,8 @@ return qrcode;
         new Date(m.ts).toISOString()].join('|'));
       qr.make();
       qrBox.innerHTML=qr.createSvgTag({cellSize:4,margin:16});
+      var svg=qrBox.querySelector('svg');
+      svg.setAttribute('width','178');svg.setAttribute('height','178');
     }else{
       qrBox.innerHTML=cash?'':qrSvg(m.ref+'|'+m.phone);
     }
