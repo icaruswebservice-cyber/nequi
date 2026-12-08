@@ -246,15 +246,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #s-home.pull-active #pull-indicator{opacity:1;transform:scale(1)}
 @keyframes pullspin{to{rotate:360deg}}
 
-#lab-link-option{top:850.4px;text-align:left;padding:12px 28px;background:#edf5ff;color:#172e50;cursor:pointer}
+#lab-link-option{top:850.4px;text-align:left;padding:12px 25px;cursor:pointer}
 #lab-link-option span,#lab-link-option small{display:block}
 #lab-link-option span{font-size:22px;font-weight:700}
-#lab-link-option small{font-size:18px;margin-top:4px}
-#lab-link-dialog{width:min(90vw,430px);max-height:85vh;box-sizing:border-box;padding:1.25rem;border:1px solid #cfdaef;border-radius:12px;background:#f5f8ff;color:#182d4d;font:16px/1.4 system-ui,sans-serif}
-#lab-link-dialog::backdrop{background:rgb(12 23 43 / 55%)}
-#lab-link-dialog form{margin:.75rem 0}
-#lab-link-dialog button{margin:.3rem .25rem .3rem 0;padding:.45rem .65rem;border:1px solid #254a87;border-radius:5px;background:white;color:#254a87;font:inherit;cursor:pointer}
-#lab-link-dialog [hidden]{display:none!important}
+#lab-link-option small{font-size:18px;margin-top:4px;color:#4c4c4c}
+#lab-link-page{z-index:6}
+#lab-link-page [hidden]{display:none!important}
+#lab-link-content{position:relative;margin:220px 28px 32px}
+#lab-link-content h2{font-size:33px;line-height:1.15;margin:0 0 24px}
+#lab-link-status{font-size:21px;line-height:1.4;min-height:30px;margin:0 0 20px}
+#lab-link-content .bigbtn{position:static;display:block;width:100%;margin:12px 0;background:#d9007f;color:white}
+#lab-link-content .bigbtn.secondary{background:white;color:var(--ink);border:1.5px solid #160010}
+#lab-link-content .bigbtn:disabled{opacity:.6;cursor:wait}
+#lab-link-issued{display:block;width:100%;padding:17px 14px;background:#fcf7fb;border:1.5px solid #e6dfe8;border-radius:8px;color:var(--ink);font:600 19px/1.45 monospace;overflow-wrap:anywhere;user-select:text}
 </style>
 </head>
 <body>
@@ -649,11 +653,27 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="tt">Movimientos</div>
       <div class="ts">Edita, elimina o añade movimientos</div>
     </div>
-    <button type="button" class="card irow" id="lab-link-option" aria-haspopup="dialog">
+    <button type="button" class="card irow" id="lab-link-option" aria-controls="lab-link-page">
       <span>Estado de conexión de pruebas</span>
       <small id="lab-link-summary">Consultar vinculación con Deriv</small>
     </button>
     <button class="bigbtn" id="info-save" style="top:970px;left:29px;right:29px;background:#e0314b;color:#fff">Guardar</button>
+    </div>
+  </div>
+
+  <div class="pg" id="lab-link-page" aria-labelledby="lab-link-title">
+    <div class="in">
+      <button class="a" type="button" id="lab-link-back" aria-label="Atrás" style="left:10px;top:70px;width:56px;height:50px">
+        <svg class="a" style="left:7px;top:12px" width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#1f0020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 13H3M13 2L2 13l11 11"/></svg>
+      </button>
+      <section id="lab-link-content">
+        <h2 id="lab-link-title">Conexión de prueba con Deriv</h2>
+        <p id="lab-link-status" role="status">No conectado con Deriv.</p>
+        <button class="bigbtn" id="lab-link-generate" type="button">Generar código</button>
+        <button id="lab-link-issued" type="button" aria-label="Copiar código generado" hidden></button>
+        <button class="bigbtn" id="lab-link-copy" type="button" hidden>Copiar código</button>
+        <button class="bigbtn secondary" id="lab-link-remove" type="button" hidden>Desvincular prueba</button>
+      </section>
     </div>
   </div>
 
@@ -2833,15 +2853,7 @@ return qrcode;
   })();
 </script>
 
-<dialog id="lab-link-dialog" aria-labelledby="lab-link-title">
-  <h2 id="lab-link-title">Conexión de prueba con Deriv</h2>
-  <p id="lab-link-status" role="status">No conectado con Deriv.</p>
-  <button id="lab-link-generate" type="button">Generar código</button>
-  <p id="lab-link-issued" aria-live="polite" style="overflow-wrap:anywhere"></p>
-  <button id="lab-link-copy" type="button" hidden>Copiar código</button>
-  <button id="lab-link-remove" type="button" hidden>Desvincular prueba</button>
-  <form method="dialog"><button>Cerrar</button></form>
-</dialog>
+
 <script type="module" src="./conexion-pruebas.js"></script>
 </body>
 </html>

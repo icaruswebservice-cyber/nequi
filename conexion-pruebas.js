@@ -1,6 +1,9 @@
 const endpoint = 'https://tradelab-bot-vcnw.onrender.com/api/connections/device/';
 const get = id => document.getElementById('lab-link-' + id);
-const dialog = get('dialog');
+const page = get('page');
+const profile = document.getElementById('pg-info');
+const option = get('option');
+const back = get('back');
 const status = get('status');
 const summary = get('summary');
 const issued = get('issued');
@@ -36,12 +39,12 @@ async function request(action, payload) {
 function showConnection(linked) {
     const pending = !linked && connection?.code && Date.now() < connection.expiresAt;
     const description = linked ? 'Conectado con Deriv · conexión de prueba' :
-        pending ? 'Esperando que ingreses el código en TradeLab.' : 'No conectado con Deriv';
+        pending ? 'Pega el código en TradeLab. Vence en cinco minutos.' : 'No conectado con Deriv';
     status.textContent = summary.textContent = description;
     generate.hidden = Boolean(linked || pending);
     remove.hidden = !linked;
     issued.textContent = pending ? connection.code : '';
-    copy.hidden = !pending;
+    issued.hidden = copy.hidden = !pending;
 }
 
 async function run(action) {
@@ -54,7 +57,7 @@ async function run(action) {
             save(null);
             showConnection(false);
         }
-        copy.hidden = true;
+        if (!connection?.code || Date.now() >= connection.expiresAt) issued.hidden = copy.hidden = true;
         status.textContent = error.status ? error.message : 'La conexión de prueba no está disponible.';
         summary.textContent = 'Estado de prueba sin confirmar';
     } finally {
@@ -72,22 +75,40 @@ function refresh() {
     });
 }
 
-get('option').addEventListener('click', () => {
-    dialog.showModal();
+option.addEventListener('click', () => {
+    profile.classList.remove('show');
+    page.classList.add('show');
+    back.focus();
     refresh();
+});
+back.addEventListener('click', () => {
+    page.classList.remove('show');
+    profile.classList.add('show');
+    option.focus();
 });
 generate.addEventListener('click', () => run(async () => {
     save(await request('code'));
     showConnection(false);
 }));
-copy.addEventListener('click', async () => {
+async function copyCode() {
+    if (!connection?.code || Date.now() >= connection.expiresAt) {
+        showConnection(false);
+        return;
+    }
     try {
         await navigator.clipboard.writeText(connection.code);
         status.textContent = 'Código copiado. Pégalo en TradeLab.';
     } catch {
-        status.textContent = 'Selecciona y copia el código que aparece abajo.';
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(issued);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Código seleccionado. Usa la opción Copiar del dispositivo.';
     }
-});
+}
+copy.addEventListener('click', copyCode);
+issued.addEventListener('click', copyCode);
 remove.addEventListener('click', () => run(async () => {
     await request('remove', { deviceKey: connection.deviceKey });
     save(null);
@@ -101,5 +122,5 @@ if (connection?.deviceKey && !connection.code) {
 }
 document.getElementById('profile').addEventListener('click', refresh);
 setInterval(() => {
-    if (!document.hidden && document.getElementById('pg-info').classList.contains('show')) refresh();
+    if (!document.hidden && (profile.classList.contains('show') || page.classList.contains('show'))) refresh();
 }, 4000);
