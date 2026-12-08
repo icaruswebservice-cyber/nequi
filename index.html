@@ -2810,7 +2810,7 @@ return qrcode;
     panel.classList.toggle('cash-detail',cash);
     $('c-source').textContent=cash?m.source:'Disponible';
     ['qrbox','c-qr-icon','c-qr-help','c-phone-label','c-cel'].forEach(function(id){$(id).toggleAttribute('hidden',cash)});
-    $('c-st').textContent=withdrawal?'Envío recibido · Simulación':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
+    $('c-st').textContent=withdrawal?'Envío recibido':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
     $('c-st').style.color=color;$('c-status-icon').setAttribute('stroke',color);
     $('c-status-icon').querySelector('path').setAttribute('d',inn?'M6 10l2.6 2.6L14 7.5':'M10 5.5v8M6.5 10.5l3.5 3.5 3.5-3.5');
     $('c-pl').textContent=withdrawal?'Pago de':cash?'Canal de retiro':inn?'De':'Para';
