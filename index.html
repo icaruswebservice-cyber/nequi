@@ -274,8 +274,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .withdrawal-header button{width:48px;height:48px;flex:none;border:1px solid #8aa9a7;border-radius:50%;font-size:28px}
 .withdrawal-header h2{font-size:29px;margin:0}
 #withdrawal-receipt{margin:0 28px 36px;padding:26px;background:#fff;border:1px solid #b9d3d0;border-top:7px solid #176862;border-radius:14px}
-.withdrawal-status{display:block;color:#125a54;font-size:23px;font-weight:750}
-.withdrawal-notice{margin:6px 0 0;color:#365757;font-size:19px;line-height:1.4}
 .withdrawal-scan{margin:22px 0;padding:18px 0;border-block:1px dashed #94b6b1;text-align:center}
 #withdrawal-receipt-qr{display:grid;place-items:center;width:max-content;margin:0 auto;padding:6px;background:#fff;border:2px solid #438f86;border-radius:10px}
 #withdrawal-receipt-qr svg{display:block;width:174px;height:174px}
@@ -585,11 +583,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="pg fp" id="pg-withdrawal-receipt"><div class="cc sc">
     <header class="withdrawal-header">
       <button type="button" data-back="pg-withdrawal-receipt" aria-label="Volver a movimientos">←</button>
-      <h2 id="withdrawal-receipt-title">Detalle del retiro</h2>
+      <h2 id="withdrawal-receipt-title">Retiro de prueba</h2>
     </header>
     <section id="withdrawal-receipt" aria-labelledby="withdrawal-receipt-title">
-      <strong class="withdrawal-status">Comprobante simulado</strong>
-      <p class="withdrawal-notice">Retiro de prueba de Deriv. Sin movimiento de dinero.</p>
       <div class="withdrawal-scan">
         <div id="withdrawal-receipt-qr"></div>
         <p>Escanea el QR para leer los datos de la simulación.</p>
@@ -2815,7 +2811,7 @@ return qrcode;
     dateStyle:'long',timeStyle:'short',timeZone:'America/Bogota'
   });
   function showWithdrawalReceipt(m){
-    var amount=m.currency==='COP'?fmtMoney(m.amount)+' COP estimados':'USD '+fmtIn(m.amount);
+    var amount=m.currency==='COP'?'≈ '+fmtMoney(m.amount)+' COP':'USD '+fmtIn(m.amount);
     $('withdrawal-receipt-amount').textContent=amount;
     var date=withdrawalDate.format(m.ts);
     $('withdrawal-receipt-date').textContent=date;
