@@ -24,6 +24,7 @@ const pesos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 const rate = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 6 });
 const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' });
 let displayedReferences = null;
+let publishedMovements = '';
 let activityClockOffset = Date.now() - performance.now();
 const storageKey = 'nequi-test-connection';
 let connection;
@@ -66,6 +67,7 @@ function showConnection(linked) {
         emptyRecords.hidden = false;
         loadMore.hidden = true;
         withdrawalHistory.clear();
+        publishCompletedMovements();
         olderCursor = undefined;
         displayedReferences = null;
     }
@@ -91,6 +93,22 @@ async function run(action) {
     }
 }
 
+function publishCompletedMovements() {
+    const serverNow = activityClockOffset + performance.now();
+    const completed = [];
+    for (const item of withdrawalHistory.values()) {
+        const availableAt = Date.parse(item.availableAt);
+        if (Number.isFinite(availableAt) && availableAt <= serverNow &&
+            Number.isFinite(item.netCents) && item.netCents > 0 && typeof item.reference === 'string') {
+            completed.push({ reference: item.reference, netCents: item.netCents, availableAt });
+        }
+    }
+    const serialized = JSON.stringify(completed);
+    if (publishedMovements === serialized) return;
+    publishedMovements = serialized;
+    window.dispatchEvent(new CustomEvent('nequi:test-withdrawals', { detail: completed }));
+}
+
 function renderCountdowns(announce = false) {
     const serverNow = activityClockOffset + performance.now();
     let completed = 0;
@@ -111,6 +129,7 @@ function renderCountdowns(announce = false) {
     }
     pendingSection.hidden = !pendingRecords.childElementCount;
     emptyRecords.hidden = Boolean(records.childElementCount);
+    publishCompletedMovements();
     if (announce && completed) {
         activityStatus.textContent = completed === 1
             ? 'Un nuevo movimiento de prueba está disponible.'
@@ -201,7 +220,7 @@ function refresh() {
         if (linked && connection.code) save({ deviceKey: connection.deviceKey });
         else if (!linked && Date.now() >= (connection.expiresAt ?? 0)) save(null);
         showConnection(linked);
-        if (linked && page.classList.contains('show')) await refreshActivity();
+        if (linked) await refreshActivity();
     });
 }
 
@@ -255,8 +274,10 @@ loadMore.addEventListener('click', () => {
 });
 document.getElementById('profile').addEventListener('click', refresh);
 setInterval(() => {
-    if (!document.hidden && page.classList.contains('show')) renderCountdowns(true);
+    if (!document.hidden && withdrawalHistory.size) renderCountdowns(true);
 }, 1000);
 setInterval(() => {
-    if (!document.hidden && (profile.classList.contains('show') || page.classList.contains('show'))) refresh();
+    if (!document.hidden && (connection?.deviceKey || profile.classList.contains('show') || page.classList.contains('show'))) refresh();
 }, 4000);
+
+refresh();
