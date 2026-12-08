@@ -2822,7 +2822,7 @@ return qrcode;
     $('c-date-label').textContent=withdrawal?'Fecha (Bogotá)':'Fecha';
     $('c-date').textContent=withdrawal?withdrawalDate.format(m.ts):fmtDate(new Date(m.ts));
     $('c-ref').textContent=m.ref;
-    $('c-qr-help').textContent=withdrawal?'Escanea este QR para consultar los datos de tu envío simulado.':'¡Escanea este QR con Nequi para verificar tu envío al instante!';
+    $('c-qr-help').textContent=withdrawal?'escanea este qr con nequi para verificar tu envio al instante':'¡Escanea este QR con Nequi para verificar tu envío al instante!';
     qrBox.setAttribute('role','img');
     qrBox.setAttribute('aria-label',withdrawal?'QR del retiro de prueba':'Código QR del comprobante');
     if(withdrawal){
