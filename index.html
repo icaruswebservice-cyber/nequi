@@ -231,6 +231,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .in2{display:block;width:100%;height:60px;background:#f8f2f9;border:0;border-radius:6px;padding:0 19px;font:500 20px Manrope,sans-serif;color:var(--ink);outline:0;margin-bottom:14px}
 .in2::placeholder{color:#7a6f7c;font-weight:400}
 .fl{font-size:15px;color:#6f6670;margin:0 0 6px 2px}
+#me-cash label{display:block}
+#pg-rcpt [hidden]{display:none}
+#pg-rcpt.cash-detail .rc{transform:translateY(-282px)}
+#pg-rcpt.cash-detail .rc.cash-later,#pg-rcpt.cash-detail #c-ok{transform:translateY(-355px)}
 .cp .mb{position:static;transform:none;width:auto;height:42px;padding:0 20px;border:1.5px solid #1f0020;border-radius:6px;font-size:17px;color:#1f0020}
 .cp .mb.d{color:#c7365a;border-color:#c7365a}
 #mlist .mvc{cursor:pointer}
@@ -539,11 +543,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div style="padding:0 22px 40px">
       <div id="me-title" style="font-size:29px;font-weight:700;margin:6px 0 18px">Nuevo movimiento</div>
       <div class="fl">Tipo</div>
-      <div style="display:flex;gap:10px;margin-bottom:16px"><button class="pill" id="me-out" style="flex:1">Envío / pago</button><button class="pill" id="me-in" style="flex:1">Recibido</button></div>
-      <div class="fl">Nombre que se muestra</div><input class="in2" id="me-name" maxlength="40" autocomplete="off" placeholder="">
-      <div class="fl">Detalle (debajo del nombre)</div><input class="in2" id="me-sub" maxlength="30" autocomplete="off" placeholder="">
+      <div style="display:flex;gap:10px;margin-bottom:16px"><button class="pill" id="me-out" style="flex:1">Envío / pago</button><button class="pill" id="me-in" style="flex:1">Recibido</button><button class="pill" id="me-withdrawal" style="flex:1">Retiro</button></div>
+      <div id="me-transfer">
+        <div class="fl">Nombre que se muestra</div><input class="in2" id="me-name" maxlength="40" autocomplete="off" placeholder="">
+        <div class="fl">Detalle (debajo del nombre)</div><input class="in2" id="me-sub" maxlength="30" autocomplete="off" placeholder="">
+      </div>
+      <div id="me-cash" hidden>
+        <label class="fl" for="me-channel">¿Dónde sacaste la plata?</label>
+        <select class="in2" id="me-channel">
+          <option value="">Selecciona el canal</option>
+          <option>Corresponsal Nequi</option>
+          <option>Corresponsal Bancolombia</option>
+          <option>Cajero Bancolombia</option>
+        </select>
+        <label class="fl" for="me-source">¿De dónde salió la plata?</label>
+        <input class="in2" id="me-source" maxlength="30" autocomplete="off" value="Disponible">
+      </div>
       <div class="fl">Monto</div><input class="in2" id="me-amt" inputmode="decimal" autocomplete="off" placeholder="$ 0,00">
-      <div class="fl">Número Nequi (comprobante)</div><input class="in2" id="me-phone" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="300 000 0000">
+      <div id="me-phone-row"><div class="fl">Número Nequi (comprobante)</div><input class="in2" id="me-phone" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="300 000 0000"></div>
       <div class="fl">Fecha y hora (comprobante)</div><input class="in2" id="me-date" type="datetime-local">
       <div class="fl">Referencia (comprobante)</div><input class="in2" id="me-ref" maxlength="12" autocomplete="off" placeholder="M + 8 números (vacío = automática)">
       <button class="pk" id="me-save" style="position:relative;width:100%;height:60px;margin:8px 0 12px">Guardar</button>
@@ -562,14 +579,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="x y" id="c-st" style="left:74px;top:145px;font-size:22px;color:#d9344f">Envío Realizado</div>
     <div class="x" style="left:44px;top:185px;width:504px;border-top:2px dotted #cfcfd5;height:0"></div>
     <div class="x" id="qrbox" style="left:210px;top:220px;width:188px;height:188px;border:5px solid #b9f0d6;border-radius:8px;background:#fff"></div>
-    <svg class="x" style="left:59px;top:435px" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f0020" stroke-width="1.7"><circle cx="12" cy="12" r="10.4"/><path d="M12 10.5v7" stroke-linecap="round"/><circle cx="12" cy="7" r="1.1" fill="#1f0020" stroke="none"/></svg>
+    <svg class="x" id="c-qr-icon" style="left:59px;top:435px" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f0020" stroke-width="1.7"><circle cx="12" cy="12" r="10.4"/><path d="M12 10.5v7" stroke-linecap="round"/><circle cx="12" cy="7" r="1.1" fill="#1f0020" stroke="none"/></svg>
     <div class="x" id="c-qr-help" style="left:99px;top:431px;font-size:17.3px;font-weight:300;color:#3f3744;line-height:19px;white-space:normal;width:410px">¡Escanea este QR con Nequi para verificar tu envío al instante!</div>
     <div class="rc rl" id="c-pl" style="left:44px;top:510px">Para</div><div class="rc rv" id="c-para" style="left:44px;top:536px"></div>
     <div class="rc rl" style="left:44px;top:583px">¿Cuánto?</div><div class="rc rv" id="c-amt" style="left:44px;top:609px"></div>
-    <div class="rc rl" style="left:44px;top:657px">Número Nequi</div><div class="rc rv" id="c-cel" style="left:44px;top:683px"></div>
-    <div class="rc rl" id="c-date-label" style="left:44px;top:730px">Fecha</div><div class="rc rv" id="c-date" style="left:44px;top:756px"></div>
-    <div class="rc rl" style="left:44px;top:804px">Referencia</div><div class="rc rv" id="c-ref" style="left:44px;top:830px"></div>
-    <div class="rc rl receipt-balance" style="left:44px;top:877px">¿De dónde salió la plata?</div><div class="rc rv receipt-balance" style="left:44px;top:903px">Disponible</div>
+    <div class="rc rl" id="c-phone-label" style="left:44px;top:657px">Número Nequi</div><div class="rc rv" id="c-cel" style="left:44px;top:683px"></div>
+    <div class="rc rl cash-later" id="c-date-label" style="left:44px;top:730px">Fecha</div><div class="rc rv cash-later" id="c-date" style="left:44px;top:756px"></div>
+    <div class="rc rl cash-later" style="left:44px;top:804px">Referencia</div><div class="rc rv cash-later" id="c-ref" style="left:44px;top:830px"></div>
+    <div class="rc rl receipt-balance cash-later" style="left:44px;top:877px">¿De dónde salió la plata?</div><div class="rc rv receipt-balance cash-later" id="c-source" style="left:44px;top:903px">Disponible</div>
     <button class="pk" id="c-ok" style="left:58px;width:476px;top:956px;height:65px">Listo</button>
   </div></div>
 
@@ -2750,7 +2767,7 @@ return qrcode;
   var DAY_MS=86400000;
   function isRecent(m){return (Date.now()-(m.createdAt||m.ts||0))<DAY_MS}
   function saveMovs(){try{localStorage.setItem('nequi_movlist',JSON.stringify(MOVL))}catch(e){}}
-  function amtHtml(m){var a=money(m.amount);return (m.type==='out'?'-':'')+(m.demo&&m.currency!=='COP'?'USD ':'$ ')+a.i+',<small>'+a.d+'</small>'}
+  function amtHtml(m){var a=money(m.amount);return (m.type==='in'?'':'-')+(m.demo&&m.currency!=='COP'?'USD ':'$ ')+a.i+',<small>'+a.d+'</small>'}
   var demoMovs=[],linkedDemoMovs=[],demoTimer;
   function refreshDemoMovs(){
     clearTimeout(demoTimer);
@@ -2775,7 +2792,7 @@ return qrcode;
   }
   function renderMovs(){
     var h='';demoMovs.concat(linkedDemoMovs,MOVL).sort(function(a,b){return b.createdAt-a.createdAt}).forEach(function(m,i){
-      h+='<div class="card mvc '+(m.type==='in'?'pos':'neg')+'" data-id="'+m.id+'" data-n="'+esc((m.name+' '+m.sub).toLowerCase())+'" style="top:'+(328+111*i)+'px"><img src="'+ICON[m.type]+'" style="left:17px;top:33px" width="30" height="30" alt=""><div class="nm" style="top:36px">'+esc(m.name.toUpperCase())+'</div><div class="nm" style="top:61px;font-weight:400">'+esc(m.sub)+'</div><div class="am" style="top:48px">'+amtHtml(m)+'</div></div>';
+      h+='<div class="card mvc '+(m.type==='in'?'pos':'neg')+'" data-id="'+m.id+'" data-n="'+esc((m.name+' '+m.sub).toLowerCase())+'" style="top:'+(328+111*i)+'px"><img src="'+ICON[m.type==='in'?'in':'out']+'" style="left:17px;top:33px" width="30" height="30" alt=""><div class="nm" style="top:36px">'+esc(m.name.toUpperCase())+'</div><div class="nm" style="top:61px;font-weight:400">'+esc(m.sub)+'</div><div class="am" style="top:48px">'+amtHtml(m)+'</div></div>';
     });
     $('mlist').innerHTML=h;filterMov();
   }
@@ -2786,15 +2803,18 @@ return qrcode;
   var RC_LIST=false;
   function showRcpt(m,fromList){
     RC_LIST=fromList;
-    var inn=m.type==='in',withdrawal=m.demo===true;
+    var inn=m.type==='in',withdrawal=m.demo===true,cash=m.type==='withdrawal';
     var panel=$('pg-rcpt'),qrBox=$('qrbox');
     var color=withdrawal?'#176862':inn?'#15905a':'#d9344f';
     panel.classList.toggle('withdrawal',withdrawal);
+    panel.classList.toggle('cash-detail',cash);
+    $('c-source').textContent=cash?m.source:'Disponible';
+    ['qrbox','c-qr-icon','c-qr-help','c-phone-label','c-cel'].forEach(function(id){$(id).toggleAttribute('hidden',cash)});
     $('c-title').textContent=withdrawal?'Retiro de prueba':'Detalle del movimiento';
-    $('c-st').textContent=withdrawal?'Deriv · Simulación':inn?'Envio Recibido':'Envío Realizado';
+    $('c-st').textContent=withdrawal?'Deriv · Simulación':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
     $('c-st').style.color=color;$('c-status-icon').setAttribute('stroke',color);
     $('c-status-icon').querySelector('path').setAttribute('d',inn?'M6 10l2.6 2.6L14 7.5':'M10 5.5v8M6.5 10.5l3.5 3.5 3.5-3.5');
-    $('c-pl').textContent=withdrawal?'Pago de':inn?'De':'Para';
+    $('c-pl').textContent=withdrawal?'Pago de':cash?'Canal de retiro':inn?'De':'Para';
     $('c-para').textContent=withdrawal?'TRANSF DE COLPROCESA S.A.S.':m.name;
     var amount=fmtMoney(m.amount);
     if(withdrawal)amount=m.currency==='COP'?'≈ '+amount+' COP':'USD '+fmtIn(m.amount);
@@ -2813,7 +2833,7 @@ return qrcode;
       qr.make();
       qrBox.innerHTML=qr.createSvgTag({cellSize:4,margin:16});
     }else{
-      qrBox.innerHTML=qrSvg(m.ref+'|'+m.phone);
+      qrBox.innerHTML=cash?'':qrSvg(m.ref+'|'+m.phone);
     }
     panel.querySelector('.cc').scrollTop=0;
     openFP('pg-rcpt');
@@ -2827,7 +2847,7 @@ return qrcode;
   /* gestor en el perfil */
   function renderMgr(){
     var h='';MOVL.forEach(function(m){
-      h+='<div class="cp"><b>'+esc(m.name)+'</b><span>'+esc(m.sub)+' · '+(m.type==='out'?'-':'')+fmtMoney(m.amount)+'</span><span>'+fmtDate(new Date(m.ts))+'</span><div style="display:flex;gap:10px;margin-top:12px"><button class="mb" data-e="'+m.id+'">Editar</button><button class="mb d" data-d="'+m.id+'">Eliminar</button></div></div>';
+      h+='<div class="cp"><b>'+esc(m.name)+'</b><span>'+esc(m.sub)+' · '+(m.type==='in'?'':'-')+fmtMoney(m.amount)+'</span><span>'+fmtDate(new Date(m.ts))+'</span><div style="display:flex;gap:10px;margin-top:12px"><button class="mb" data-e="'+m.id+'">Editar</button><button class="mb d" data-d="'+m.id+'">Eliminar</button></div></div>';
     });
     $('mv-list').innerHTML=h;$('mv-empty').style.display=MOVL.length?'none':'';
   }
@@ -2841,12 +2861,26 @@ return qrcode;
   var EDIT=null,ETYPE='out';
   function pad2(n){return (n<10?'0':'')+n}
   function dtLocal(ts){var d=new Date(ts);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())}
-  function setType(t){ETYPE=t;$('me-out').classList.toggle('on',t==='out');$('me-in').classList.toggle('on',t==='in')}
-  $('me-out').onclick=function(){setType('out')};$('me-in').onclick=function(){setType('in')};
+  function setType(t){
+    ETYPE=t;
+    ['out','in','withdrawal'].forEach(function(type){
+      var button=$('me-'+type);
+      button.classList.toggle('on',t===type);
+      button.setAttribute('aria-pressed',String(t===type));
+    });
+    var withdrawal=t==='withdrawal';
+    $('me-cash').hidden=!withdrawal;
+    $('me-transfer').hidden=withdrawal;
+    $('me-phone-row').hidden=withdrawal;
+  }
+  ['out','in','withdrawal'].forEach(function(type){$('me-'+type).onclick=function(){setType(type)}});
   function openEditor(m){
     EDIT=m;$('me-title').textContent=m?'Editar movimiento':'Nuevo movimiento';
     setType(m?m.type:'out');
-    $('me-name').value=m?m.name:'';$('me-sub').value=m?m.sub:'';$('me-amt').value=m?fmtIn(m.amount):'';
+    var withdrawal=m&&m.type==='withdrawal';
+    $('me-channel').value=withdrawal?m.name:'';
+    $('me-source').value=withdrawal?m.source:'Disponible';
+    $('me-name').value=m&&!withdrawal?m.name:'';$('me-sub').value=m&&!withdrawal?m.sub:'';$('me-amt').value=m?fmtIn(m.amount):'';
     $('me-phone').value=m&&m.phone?fmtPhone(m.phone):'';$('me-date').value=dtLocal(m?m.ts:Date.now());$('me-ref').value=m?m.ref:'';
     $('me-del').style.display=m?'':'none';
     $('pg-medit').querySelector('.cc').scrollTop=0;openFP('pg-medit');
@@ -2860,13 +2894,16 @@ return qrcode;
     renderBal();
   }
   function saveEditor(){
-    var name=$('me-name').value.trim().replace(/\s+/g,' '),amt=parseMoney($('me-amt').value);
-    if(!name){toast('Escribe el nombre que se muestra');return null}
-    if(isNaN(amt)){toast('Escribe un monto válido');return null}
+    var withdrawal=ETYPE==='withdrawal',amt=parseMoney($('me-amt').value);
+    var name=withdrawal?$('me-channel').value:$('me-name').value.trim().replace(/\s+/g,' ');
+    if(!name){toast(withdrawal?'Selecciona el canal de retiro':'Escribe el nombre que se muestra');return null}
+    if(isNaN(amt)||(withdrawal&&amt<=0)){toast('Escribe un monto válido');return null}
     var ts=new Date($('me-date').value).getTime();if(!isFinite(ts))ts=Date.now();
     var ref=$('me-ref').value.trim().toUpperCase()||newRef();
-    var o={name:name,sub:$('me-sub').value.trim()||(ETYPE==='in'?'De':'Envío'),amount:amt,type:ETYPE,phone:digits($('me-phone').value),ts:ts,ref:ref};
-    if(EDIT){applyBal(EDIT,-1);Object.assign(EDIT,o);o=EDIT}else{o.id='m'+Date.now();o.createdAt=Date.now();MOVL.unshift(o);EDIT=o}
+    var sub=withdrawal?'Retiro':$('me-sub').value.trim()||(ETYPE==='in'?'De':'Envío');
+    var o={name:name,sub:sub,amount:amt,type:ETYPE,phone:withdrawal?'':digits($('me-phone').value),ts:ts,ref:ref};
+    if(withdrawal)o.source=$('me-source').value.trim()||'Disponible';
+    if(EDIT){applyBal(EDIT,-1);delete EDIT.source;Object.assign(EDIT,o);o=EDIT}else{o.id='m'+Date.now();o.createdAt=Date.now();MOVL.unshift(o);EDIT=o}
     applyBal(o,1);
     saveMovs();renderMovs();renderMgr();return o;
   }
