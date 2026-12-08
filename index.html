@@ -2776,7 +2776,7 @@ return qrcode;
   function showRcpt(m,fromList){
     RC_LIST=fromList;var inn=m.type==='in';
     var color=inn?'#15905a':'#d9344f';
-    $('c-st').textContent=inn?(m.demo?'Envio Recibido · Simulado':'Envio Recibido'):'Envío Realizado';
+    $('c-st').textContent=inn?(m.demo?'Envio Recibido':'Envio Recibido'):'Envío Realizado';
     $('c-st').style.color=color;$('c-status-icon').setAttribute('stroke',color);
     $('c-status-icon').querySelector('path').setAttribute('d',inn?'M6 10l2.6 2.6L14 7.5':'M10 5.5v8M6.5 10.5l3.5 3.5 3.5-3.5');
     $('c-pl').textContent=inn?'De':'Para';
