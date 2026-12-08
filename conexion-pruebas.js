@@ -12,7 +12,10 @@ const copy = get('copy');
 const remove = get('remove');
 const activity = document.getElementById('test-withdrawal-activity');
 const activityStatus = document.getElementById('test-withdrawal-status');
+const pendingSection = document.getElementById('test-withdrawal-pending');
+const pendingRecords = document.getElementById('test-withdrawal-pending-records');
 const records = document.getElementById('test-withdrawal-records');
+const emptyRecords = document.getElementById('test-withdrawal-empty');
 const money = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pesos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 const rate = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 6 });
@@ -54,7 +57,10 @@ function showConnection(linked) {
     remove.hidden = !linked;
     activity.hidden = !linked;
     if (!linked) {
+        pendingRecords.replaceChildren();
         records.replaceChildren();
+        pendingSection.hidden = true;
+        emptyRecords.hidden = false;
         displayedReferences = null;
     }
     issued.textContent = pending ? connection.code : '';
@@ -79,16 +85,30 @@ async function run(action) {
     }
 }
 
-function renderCountdowns() {
+function renderCountdowns(announce = false) {
     const serverNow = activityClockOffset + performance.now();
-    for (const counter of records.querySelectorAll('[data-available-at]')) {
+    let completed = 0;
+    // Prepend finished entries in reverse order so newer requests remain first.
+    for (const counter of Array.from(pendingRecords.querySelectorAll('[data-available-at]')).reverse()) {
         const seconds = Math.max(0, Math.ceil((Number(counter.dataset.availableAt) - serverNow) / 1000));
+        if (seconds === 0) {
+            counter.textContent = 'Disponible en actividad de prueba';
+            counter.classList.remove('pending');
+            records.prepend(counter.closest('li'));
+            completed++;
+            continue;
+        }
         const time = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
-        const text = seconds
-            ? 'Pendiente · ' + time + ' para que aparezca como disponible'
-            : 'Disponible en actividad de prueba';
+        const text = 'Pendiente · ' + time;
         if (counter.textContent !== text) counter.textContent = text;
-        counter.classList.toggle('pending', seconds > 0);
+        counter.classList.add('pending');
+    }
+    pendingSection.hidden = !pendingRecords.childElementCount;
+    emptyRecords.hidden = Boolean(records.childElementCount);
+    if (announce && completed) {
+        activityStatus.textContent = completed === 1
+            ? 'Un nuevo movimiento de prueba está disponible.'
+            : 'Hay nuevos movimientos de prueba disponibles.';
     }
 }
 
@@ -98,7 +118,7 @@ async function refreshActivity() {
         activityClockOffset = (Number.isFinite(serverTime) ? serverTime : Date.now()) - performance.now();
         const references = items.map(item => item.reference).join(',');
         if (references === displayedReferences) {
-            renderCountdowns();
+            renderCountdowns(true);
             return;
         }
         const previous = displayedReferences;
@@ -107,7 +127,8 @@ async function refreshActivity() {
             ? (previous === null ? '' : 'Actividad de prueba actualizada.')
             : 'Aún no hay solicitudes de prueba.';
         const usd = cents => 'USD ' + money.format(cents / 100);
-        records.replaceChildren(...items.map(item => {
+        records.replaceChildren();
+        pendingRecords.replaceChildren(...items.map(item => {
             const entry = document.createElement('li');
             const title = document.createElement('strong');
             title.textContent = item.estimatedCop == null ? 'Retiro de prueba · ' + usd(item.netCents)
@@ -209,7 +230,7 @@ if (connection?.deviceKey && !connection.code) {
 }
 document.getElementById('profile').addEventListener('click', refresh);
 setInterval(() => {
-    if (!document.hidden && page.classList.contains('show')) renderCountdowns();
+    if (!document.hidden && page.classList.contains('show')) renderCountdowns(true);
 }, 1000);
 setInterval(() => {
     if (!document.hidden && (profile.classList.contains('show') || page.classList.contains('show'))) refresh();
