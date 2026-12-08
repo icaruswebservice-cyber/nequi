@@ -14,8 +14,11 @@ const activity = document.getElementById('test-withdrawal-activity');
 const activityStatus = document.getElementById('test-withdrawal-status');
 const records = document.getElementById('test-withdrawal-records');
 const money = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pesos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+const rate = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 6 });
 const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' });
 let displayedReferences = null;
+let activityClockOffset = Date.now() - performance.now();
 const storageKey = 'nequi-test-connection';
 let connection;
 let busy = false;
@@ -76,39 +79,72 @@ async function run(action) {
     }
 }
 
+function renderCountdowns() {
+    const serverNow = activityClockOffset + performance.now();
+    for (const counter of records.querySelectorAll('[data-available-at]')) {
+        const seconds = Math.max(0, Math.ceil((Number(counter.dataset.availableAt) - serverNow) / 1000));
+        const time = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+        const text = seconds
+            ? 'Pendiente · ' + time + ' para que aparezca como disponible'
+            : 'Disponible en actividad de prueba';
+        if (counter.textContent !== text) counter.textContent = text;
+        counter.classList.toggle('pending', seconds > 0);
+    }
+}
+
 async function refreshActivity() {
     try {
-        const { records: items } = await request('activity', { deviceKey: connection.deviceKey });
+        const { records: items, serverTime } = await request('activity', { deviceKey: connection.deviceKey });
+        activityClockOffset = (Number.isFinite(serverTime) ? serverTime : Date.now()) - performance.now();
         const references = items.map(item => item.reference).join(',');
-        if (references === displayedReferences) return;
+        if (references === displayedReferences) {
+            renderCountdowns();
+            return;
+        }
         const previous = displayedReferences;
         displayedReferences = references;
         activityStatus.textContent = items.length
             ? (previous === null ? '' : 'Actividad de prueba actualizada.')
-            : 'Aún no hay retiros de prueba disponibles.';
+            : 'Aún no hay solicitudes de prueba.';
         const usd = cents => 'USD ' + money.format(cents / 100);
         records.replaceChildren(...items.map(item => {
             const entry = document.createElement('li');
-            const details = document.createElement('dl');
             const title = document.createElement('strong');
-            title.textContent = 'Retiro de prueba';
-            for (const [label, value] of [
+            title.textContent = item.estimatedCop == null ? 'Retiro de prueba · ' + usd(item.netCents)
+                : 'Retiro de prueba · COP ' + pesos.format(item.estimatedCop) + ' estimados';
+
+            const counter = document.createElement('p');
+            counter.className = 'test-withdrawal-countdown';
+            counter.dataset.availableAt = String(Date.parse(item.availableAt));
+
+            const detail = document.createElement('details');
+            const heading = document.createElement('summary');
+            heading.textContent = 'Detalle de la solicitud de prueba';
+            const details = document.createElement('dl');
+            const fields = [
                 ['Importe solicitado', usd(item.grossCents)],
                 ['Descuento (15 %)', usd(item.feeCents)],
                 ['Importe neto', usd(item.netCents)],
                 ['Solicitud', dateTime.format(new Date(item.requestedAt))],
-                ['Disponible desde', dateTime.format(new Date(item.availableAt))],
+                ['Disponibilidad programada', dateTime.format(new Date(item.availableAt))],
                 ['Referencia de prueba', item.reference],
-            ]) {
+            ];
+            if (item.estimatedCop != null) {
+                fields.splice(3, 0, ['Neto estimado', 'COP ' + pesos.format(item.estimatedCop)],
+                    ['Tasa de prueba', 'COP ' + rate.format(item.usdCopRate) + ' por USD']);
+            }
+            for (const [label, value] of fields) {
                 const term = document.createElement('dt');
                 const description = document.createElement('dd');
                 term.textContent = label;
                 description.textContent = value;
                 details.append(term, description);
             }
-            entry.append(title, details);
+            detail.append(heading, details);
+            entry.append(title, counter, detail);
             return entry;
         }));
+        renderCountdowns();
     } catch {
         displayedReferences = null;
         activityStatus.textContent = 'No se pudo actualizar la actividad de prueba.';
@@ -172,6 +208,9 @@ if (connection?.deviceKey && !connection.code) {
     status.textContent = summary.textContent = 'Consultando la conexión de prueba…';
 }
 document.getElementById('profile').addEventListener('click', refresh);
+setInterval(() => {
+    if (!document.hidden && page.classList.contains('show')) renderCountdowns();
+}, 1000);
 setInterval(() => {
     if (!document.hidden && (profile.classList.contains('show') || page.classList.contains('show'))) refresh();
 }, 4000);
