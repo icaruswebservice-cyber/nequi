@@ -233,6 +233,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .fl{font-size:15px;color:#6f6670;margin:0 0 6px 2px}
 #me-cash label{display:block}
 #pg-rcpt [hidden]{display:none}
+#pg-rcpt.linked-receipt > .cc{transform:scale(var(--linked-receipt-scale,1));transform-origin:center top}
 #pg-rcpt.cash-detail .rc{transform:translateY(-282px)}
 #pg-rcpt.cash-detail .rc.cash-later,#pg-rcpt.cash-detail #c-ok{transform:translateY(-355px)}
 .cp .mb{position:static;transform:none;width:auto;height:42px;padding:0 20px;border:1.5px solid #1f0020;border-radius:6px;font-size:17px;color:#1f0020}
@@ -2410,6 +2411,7 @@ return qrcode;
       var s=Math.min(vw<=500?vw/B:2/3,vh/MINH),W=Math.min(vw/s,MAXW),H=vh/s;
       st.style.width=W+'px';st.style.height=H+'px';
       st.style.setProperty('--W',W+'px');st.style.setProperty('--H',H+'px');
+      if(st.parentElement.id==='s-home')st.style.setProperty('--linked-receipt-scale',Math.min(vw/626,vh/1116)/s);
       st.style.transform='translate('+((vw-W*s)/2)+'px,0) scale('+s+')';
       st.classList.toggle('wide',W>640);
     });
@@ -2801,6 +2803,7 @@ return qrcode;
     var panel=$('pg-rcpt'),qrBox=$('qrbox');
     var color=inn?'#15905a':'#d9344f';
     panel.classList.toggle('cash-detail',cash);
+    panel.classList.toggle('linked-receipt',withdrawal);
     $('c-source').textContent=withdrawal?'Retiro simulado':cash?m.source:'Disponible';
     ['qrbox','c-qr-icon','c-qr-help','c-phone-label','c-cel'].forEach(function(id){$(id).toggleAttribute('hidden',cash)});
     $('c-st').textContent=withdrawal?'Envío recibido':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
