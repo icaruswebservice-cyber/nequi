@@ -2810,8 +2810,7 @@ return qrcode;
     panel.classList.toggle('cash-detail',cash);
     $('c-source').textContent=cash?m.source:'Disponible';
     ['qrbox','c-qr-icon','c-qr-help','c-phone-label','c-cel'].forEach(function(id){$(id).toggleAttribute('hidden',cash)});
-    $('c-title').textContent=withdrawal?'Retiro de prueba':'Detalle del movimiento';
-    $('c-st').textContent=withdrawal?'Deriv · Simulación':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
+    $('c-st').textContent=withdrawal?'Envío recibido · Simulación':cash?'Retiro de efectivo · Registro manual':inn?'Envio Recibido':'Envío Realizado';
     $('c-st').style.color=color;$('c-status-icon').setAttribute('stroke',color);
     $('c-status-icon').querySelector('path').setAttribute('d',inn?'M6 10l2.6 2.6L14 7.5':'M10 5.5v8M6.5 10.5l3.5 3.5 3.5-3.5');
     $('c-pl').textContent=withdrawal?'Pago de':cash?'Canal de retiro':inn?'De':'Para';
@@ -2823,7 +2822,7 @@ return qrcode;
     $('c-date-label').textContent=withdrawal?'Fecha (Bogotá)':'Fecha';
     $('c-date').textContent=withdrawal?withdrawalDate.format(m.ts):fmtDate(new Date(m.ts));
     $('c-ref').textContent=m.ref;
-    $('c-qr-help').textContent=withdrawal?'Escanea el QR para leer los datos de la simulación.':'¡Escanea este QR con Nequi para verificar tu envío al instante!';
+    $('c-qr-help').textContent=withdrawal?'Escanea este QR para consultar los datos de tu envío simulado.':'¡Escanea este QR con Nequi para verificar tu envío al instante!';
     qrBox.setAttribute('role','img');
     qrBox.setAttribute('aria-label',withdrawal?'QR del retiro de prueba':'Código QR del comprobante');
     if(withdrawal){
