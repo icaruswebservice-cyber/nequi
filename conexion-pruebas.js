@@ -10,6 +10,12 @@ const issued = get('issued');
 const generate = get('generate');
 const copy = get('copy');
 const remove = get('remove');
+const activity = document.getElementById('test-withdrawal-activity');
+const activityStatus = document.getElementById('test-withdrawal-status');
+const records = document.getElementById('test-withdrawal-records');
+const money = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' });
+let displayedReferences = null;
 const storageKey = 'nequi-test-connection';
 let connection;
 let busy = false;
@@ -43,6 +49,11 @@ function showConnection(linked) {
     status.textContent = summary.textContent = description;
     generate.hidden = Boolean(linked || pending);
     remove.hidden = !linked;
+    activity.hidden = !linked;
+    if (!linked) {
+        records.replaceChildren();
+        displayedReferences = null;
+    }
     issued.textContent = pending ? connection.code : '';
     issued.hidden = copy.hidden = !pending;
 }
@@ -65,6 +76,45 @@ async function run(action) {
     }
 }
 
+async function refreshActivity() {
+    try {
+        const { records: items } = await request('activity', { deviceKey: connection.deviceKey });
+        const references = items.map(item => item.reference).join(',');
+        if (references === displayedReferences) return;
+        const previous = displayedReferences;
+        displayedReferences = references;
+        activityStatus.textContent = items.length
+            ? (previous === null ? '' : 'Actividad de prueba actualizada.')
+            : 'Aún no hay retiros de prueba disponibles.';
+        const usd = cents => 'USD ' + money.format(cents / 100);
+        records.replaceChildren(...items.map(item => {
+            const entry = document.createElement('li');
+            const details = document.createElement('dl');
+            const title = document.createElement('strong');
+            title.textContent = 'Retiro de prueba';
+            for (const [label, value] of [
+                ['Importe solicitado', usd(item.grossCents)],
+                ['Descuento (15 %)', usd(item.feeCents)],
+                ['Importe neto', usd(item.netCents)],
+                ['Solicitud', dateTime.format(new Date(item.requestedAt))],
+                ['Disponible desde', dateTime.format(new Date(item.availableAt))],
+                ['Referencia de prueba', item.reference],
+            ]) {
+                const term = document.createElement('dt');
+                const description = document.createElement('dd');
+                term.textContent = label;
+                description.textContent = value;
+                details.append(term, description);
+            }
+            entry.append(title, details);
+            return entry;
+        }));
+    } catch {
+        displayedReferences = null;
+        activityStatus.textContent = 'No se pudo actualizar la actividad de prueba.';
+    }
+}
+
 function refresh() {
     if (!connection?.deviceKey) return;
     return run(async () => {
@@ -72,6 +122,7 @@ function refresh() {
         if (linked && connection.code) save({ deviceKey: connection.deviceKey });
         else if (!linked && Date.now() >= (connection.expiresAt ?? 0)) save(null);
         showConnection(linked);
+        if (linked && page.classList.contains('show')) await refreshActivity();
     });
 }
 

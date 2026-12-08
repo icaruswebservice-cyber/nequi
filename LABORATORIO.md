@@ -7,3 +7,5 @@ Consulta `de/integration-lab/README.md` para la configuración HTTPS y las prueb
 Para conectar los sitios desde sus menús, abre **Tu info → Estado de conexión de pruebas** y pulsa **Generar código**. Pega el código `CON-…` en **Datos personales → Vincular Nequi de prueba** en TradeLab antes de que caduque. El estado se actualiza en ambos sitios. Esta conexión usa la sesión y la base de datos de TradeLab.
 
 Si el backend de TradeLab tiene Web Push configurado, selecciona **Abrir el panel para activar avisos** y concede permiso en la pestaña nueva. El aviso identifica el evento como simulación y abre su detalle.
+
+Los retiros simulados enviados desde TradeLab aparecen en **Actividad de prueba**, dentro del estado de conexión. El sitio muestra el importe solicitado y el neto tras el 15 % cuando se cumplen cuatro minutos desde el registro en TradeLab.
