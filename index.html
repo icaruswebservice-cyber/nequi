@@ -245,6 +245,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #pull-indicator{position:fixed;z-index:9999;left:50%;top:calc(env(safe-area-inset-top,0px) + 42px);width:24px;height:24px;margin-left:-12px;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;border-radius:50%;opacity:0;pointer-events:none;transform:scale(.72);transition:opacity .15s,transform .15s;animation:pullspin .75s linear infinite}
 #s-home.pull-active #pull-indicator{opacity:1;transform:scale(1)}
 @keyframes pullspin{to{rotate:360deg}}
+
+#lab-link-option{top:850.4px;text-align:left;padding:12px 28px;background:#edf5ff;color:#172e50;cursor:pointer}
+#lab-link-option span,#lab-link-option small{display:block}
+#lab-link-option span{font-size:22px;font-weight:700}
+#lab-link-option small{font-size:18px;margin-top:4px}
+#lab-link-dialog{width:min(90vw,430px);max-height:85vh;box-sizing:border-box;padding:1.25rem;border:1px solid #cfdaef;border-radius:12px;background:#f5f8ff;color:#182d4d;font:16px/1.4 system-ui,sans-serif}
+#lab-link-dialog::backdrop{background:rgb(12 23 43 / 55%)}
+#lab-link-dialog form{margin:.75rem 0}
+#lab-link-dialog input{display:block;box-sizing:border-box;width:100%;margin:.35rem 0;padding:.5rem;border:1px solid #7791ba;border-radius:4px;font:inherit}
+#lab-link-dialog button{margin:.3rem .25rem .3rem 0;padding:.45rem .65rem;border:1px solid #254a87;border-radius:5px;background:white;color:#254a87;font:inherit;cursor:pointer}
+#lab-link-dialog [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -639,11 +650,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <div class="tt">Movimientos</div>
       <div class="ts">Edita, elimina o añade movimientos</div>
     </div>
-    <div class="card irow" style="top:850.4px">
-      <img src="data:image/png;base64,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" style="left:35.2px;top:25.6px;width:30.4px;height:36.8px" alt="">
-      <div class="tt g">Residencia fiscal</div>
-      <div class="ts">Completa tu info fiscal</div>
-    </div>
+    <button type="button" class="card irow" id="lab-link-option" aria-haspopup="dialog">
+      <span>Estado de conexión de pruebas</span>
+      <small id="lab-link-summary">Consultar vinculación con Deriv</small>
+    </button>
     <button class="bigbtn" id="info-save" style="top:970px;left:29px;right:29px;background:#e0314b;color:#fff">Guardar</button>
     </div>
   </div>
@@ -2823,5 +2833,20 @@ return qrcode;
     home.addEventListener('touchcancel',finish,{passive:true});
   })();
 </script>
+
+<dialog id="lab-link-dialog" aria-labelledby="lab-link-title">
+  <h2 id="lab-link-title">Conexión de prueba con Deriv</h2>
+  <p id="lab-link-status" role="status">Consulta la vinculación del laboratorio.</p>
+  <form id="lab-link-access" autocomplete="off">
+    <label for="lab-link-key">Código de acceso del laboratorio</label>
+    <input id="lab-link-key" type="password" minlength="16" maxlength="256" autocomplete="off" required>
+    <button type="submit">Consultar estado</button>
+  </form>
+  <button id="lab-link-generate" type="button" hidden>Generar código LAB</button>
+  <p id="lab-link-issued" aria-live="polite" style="overflow-wrap:anywhere"></p>
+  <button id="lab-link-remove" type="button" hidden>Desvincular prueba</button>
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+<script type="module" src="./conexion-pruebas.js"></script>
 </body>
 </html>

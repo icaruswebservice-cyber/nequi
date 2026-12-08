@@ -4,6 +4,6 @@
 
 Consulta `de/integration-lab/README.md` para la configuración HTTPS y las pruebas locales. Los eventos se reconocen automáticamente al llegar al panel y quedan registrados en la base del laboratorio.
 
-En el panel, abre **Estado de vinculación de prueba** y genera un código `LAB-…` para introducirlo en TradeLab. Una vez vinculado, el estado se sincroniza en ambos paneles.
+En **Tu info → Estado de conexión de pruebas**, ingresa el código de acceso del laboratorio y genera un código `LAB-…`. Introdúcelo en **Datos personales → Vincular Nequi de prueba** en TradeLab. La opción de Tu info actualiza el estado de la conexión.
 
 Si el backend de TradeLab tiene Web Push configurado, selecciona **Abrir el panel para activar avisos** y concede permiso en la pestaña nueva. El aviso identifica el evento como simulación y abre su detalle.
