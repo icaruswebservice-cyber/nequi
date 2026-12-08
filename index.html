@@ -259,7 +259,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #lab-link-content .bigbtn.secondary{background:white;color:var(--ink);border:1.5px solid #160010}
 #lab-link-content .bigbtn:disabled{opacity:.6;cursor:wait}
 #lab-link-issued{display:block;width:100%;padding:17px 14px;background:#fcf7fb;border:1.5px solid #e6dfe8;border-radius:8px;color:var(--ink);font:600 19px/1.45 monospace;overflow-wrap:anywhere;user-select:text}
-#lab-link-movements{position:absolute;right:28px;top:72px;min-height:46px;padding:0 14px;border:1px solid #c8d7ef;border-radius:8px;background:#f4f8ff;color:#182e50;font-size:17px;font-weight:700;cursor:pointer}
 #test-withdrawal-activity{margin-top:30px;padding:18px;border:1px solid #c8d7ef;border-radius:8px;background:#f4f8ff;color:#182e50}
 #test-withdrawal-activity h3{font-size:23px;margin:0 0 12px}
 #test-withdrawal-activity p{font-size:18px;line-height:1.4}
@@ -411,7 +410,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="pg" id="pg-mov">
     <div class="in">
     <div class="t m" style="left:45px;top:95px;font-size:24px;font-weight:600">Movimientos</div>
-    <button type="button" id="lab-link-movements" aria-controls="lab-link-page">Actividad de prueba</button>
     <div class="search" style="left:28px;right:28px;top:137px;height:50px;background:#fcf7fb">
       <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAjCAYAAADxG9hnAAAEhklEQVR42u2XSYhcVRSGvzdVV1raNsE4oURN200IgqBGEEVFRIWIiGJUFJUsXESXgiIBERHd6FJcOC1cuVFRQUHiwgEUB2y1UZzAVoNx6KQ7qVS9yc1/mz+XilWBBjdeeNS77w7nv/8557+nkuuu2c6IlujxlupbCzTqV0Ch346+l4zZ8hHjqTaM59f6HsC09p5prOIYWj7GnMBIAJTZWDMEHAKUrzUjVeSOwEQWrQ+MrBOow2vJSCO/ByMzwFbgbGC95vwEfAJ8AywbgHYtgeQCciFwNXClQNTAfo1vEGufAi8Dr9jYmrlmANwC3AdsAb4GngY+l7EJ4HRgG3AF8ARwGfAk8OWxMpJaEFaitKP3XcDDov9u4F0BwLKlBl4AZoHbgB3AOcANwB8WwLn2bCyYE60nm5uZdX8m9twBPAR8CDwKvAEcsg1KuW0S6AG/AwvAAeAS4Hwx97eMOQgs5ROgTcVEahNSuWGXNn0WeE8shRMM7H3F1u7T/HeA64EbtV+ItdyyzzUoDYLl4gRwlbLjOeAtW5jpN9d7HcVaUNNnFCPb5bLWxjFGgt1V5cxt8knKkB+ANzWnNKOhXwpMx9IcuWAeeAmYAy7St9oO3UYHa9MoeDPgTOBcBea3MrjOThTcklo/jVI1AfYIwDaBLIzZ1Na3AUhuFCXAWTK8oH7HjBNt1tqmwVWZnr+ARWAzMC2gra2pYgnPojTeqCxYtljAXBPSGzNeCVxhwb8E7AWm9KRRoKZ2uCwF+to8bHZQhgKAni0IwPr2bco2LSxga9OOZWMwN70K7m4Cytpqib0ytEkTJzXuIpSYG1bM1wO9ZxK1U+WizAzXFuRHuKa1iQ3wPfAbcLFO1rPx0nxbWFHUMZUNzG4FTgM+kJuqqIwoh1VaXugsAh8B50muUzOcRCcL730Z6oq1aV2QKPs8XSuLtyOAYAGG1PRVSfOtSmevvCaMvcoyqdAVkAI3S8xel7A1xlg7pPRcvWuaaMIicLKE7USl8pIFVxxXuZ34UmC3DnS/Ys4PkpqQrepObqlUWzo2ulG3AJcrTp5X/PQiUZqUv9dr7k4dYk8UpFWk4C4HWTY3M5tHAhUKmgPA25LpOyXVXQvIVv2NwAXAvcA9io95BfvxwBeWOV75Och0WBVVWVG0X/XIgvy+Wy76WdowAZyhKq3RLf2UxnYCtwvsAyoT6iHFWAI0IUb+rWbtAe8DHwM/KkM2KDUzgXpNlduLwHfAn8BXwCnATXLVZzqYX57BC8k4fyfCPTOvQmdCQE5QoXxIbjxsmgLwq9jsAteK+ceBX8R6cG8BtKMYCVd7xwKrFvVL+u0JRGbXfF/9ZVV203LTZh1oyeSiBbqjGKlNUXO78EorF7Gsw9KyK5AV8JjWPig271I1F9rBcf5OVDI0UH8QSXRrinmcjBdyVygP+8AjArdJd9A+tzEKSBlFeWOuSmTAlbUXFUm1uTNRzExZdR/mJuMyEurUeggbXn8Oq3Vqu6NWFDeFuTgbB0h5FEPtUbTHWWuGgGstEwfDLr3/vP0PJG7/AKyGk1mzKI3aAAAAAElFTkSuQmCC" style="left:5px;top:8px" width="34" height="35" alt="">
       <input id="q-mov" placeholder="Busca" autocomplete="off" style="left:41px;top:-1px;width:calc(100% - 56px);height:50px">
@@ -683,7 +681,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <button class="bigbtn" id="lab-link-copy" type="button" hidden>Copiar código</button>
         <button class="bigbtn secondary" id="lab-link-remove" type="button" hidden>Desvincular prueba</button>
         <section id="test-withdrawal-activity" aria-labelledby="test-withdrawal-heading" hidden>
-          <h3 id="test-withdrawal-heading" tabindex="-1">Actividad de prueba</h3>
+          <h3 id="test-withdrawal-heading">Actividad de prueba</h3>
           <p>Solicitudes simuladas. Sin movimiento de dinero.</p>
           <p id="test-withdrawal-status" role="status"></p>
           <ul id="test-withdrawal-records"></ul>
@@ -2869,6 +2867,6 @@ return qrcode;
 </script>
 
 
-<script type="module" src="./conexion-pruebas.js?v=10"></script>
+<script type="module" src="./conexion-pruebas.js?v=11"></script>
 </body>
 </html>
