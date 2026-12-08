@@ -253,7 +253,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #lab-link-dialog{width:min(90vw,430px);max-height:85vh;box-sizing:border-box;padding:1.25rem;border:1px solid #cfdaef;border-radius:12px;background:#f5f8ff;color:#182d4d;font:16px/1.4 system-ui,sans-serif}
 #lab-link-dialog::backdrop{background:rgb(12 23 43 / 55%)}
 #lab-link-dialog form{margin:.75rem 0}
-#lab-link-dialog input{display:block;box-sizing:border-box;width:100%;margin:.35rem 0;padding:.5rem;border:1px solid #7791ba;border-radius:4px;font:inherit}
 #lab-link-dialog button{margin:.3rem .25rem .3rem 0;padding:.45rem .65rem;border:1px solid #254a87;border-radius:5px;background:white;color:#254a87;font:inherit;cursor:pointer}
 #lab-link-dialog [hidden]{display:none!important}
 </style>
@@ -2836,14 +2835,10 @@ return qrcode;
 
 <dialog id="lab-link-dialog" aria-labelledby="lab-link-title">
   <h2 id="lab-link-title">Conexión de prueba con Deriv</h2>
-  <p id="lab-link-status" role="status">Consulta la vinculación del laboratorio.</p>
-  <form id="lab-link-access" autocomplete="off">
-    <label for="lab-link-key">Código de acceso del laboratorio</label>
-    <input id="lab-link-key" type="password" minlength="16" maxlength="256" autocomplete="off" required>
-    <button type="submit">Consultar estado</button>
-  </form>
-  <button id="lab-link-generate" type="button" hidden>Generar código LAB</button>
+  <p id="lab-link-status" role="status">No conectado con Deriv.</p>
+  <button id="lab-link-generate" type="button">Generar código</button>
   <p id="lab-link-issued" aria-live="polite" style="overflow-wrap:anywhere"></p>
+  <button id="lab-link-copy" type="button" hidden>Copiar código</button>
   <button id="lab-link-remove" type="button" hidden>Desvincular prueba</button>
   <form method="dialog"><button>Cerrar</button></form>
 </dialog>
