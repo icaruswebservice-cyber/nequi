@@ -239,6 +239,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cp .mb{position:static;transform:none;width:auto;height:42px;padding:0 20px;border:1.5px solid #1f0020;border-radius:6px;font-size:17px;color:#1f0020}
 .cp .mb.d{color:#c7365a;border-color:#c7365a}
 #mlist .mvc{cursor:pointer}
+.sim-mvc{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border:1px solid #bdd4e6;border-left:5px solid #3579a6;border-radius:10px;background:#f2f8fc;color:#172d43;box-shadow:none;text-align:left}
+.sim-mvc span{display:block;font-size:18px}
+.sim-mvc small{font-size:15px;color:#325777}
+.sim-mvc strong{font-size:21px}
+.sim-mvc .sim-amount{text-align:right;white-space:nowrap}
+.sim-back{min-height:50px;padding:0 24px;color:#17456a;font-size:20px;font-weight:700}
+.sim-receipt{background:#edf4f9;color:#172d43}
+.sim-receipt .cc{padding:20px 28px 32px}
+.sim-sheet{margin-top:12px;padding:28px;border:1px solid #bdd4e6;border-radius:18px;background:#fff}
+.sim-sheet h1{font-size:28px;margin-bottom:6px}
+.sim-tag{color:#285477;font-size:18px;font-weight:700}
+.sim-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
+.sim-fields .sim-wide{grid-column:1/-1}
+.sim-fields dt{font-size:17px;color:#325777}
+.sim-fields dd{font-size:21px;font-weight:700}
+.sim-qr{display:grid;justify-items:center;gap:10px;border-top:1px solid #d4e3ef;padding:20px 0;text-align:center;font-size:17px}
+.sim-done{width:100%;min-height:54px;border-radius:10px;background:#17456a;color:#fff;font-size:20px;font-weight:700}
 .doc{position:absolute;left:90px;top:57.6px;transform:translateY(-50%);display:flex;align-items:center;gap:6px;font:400 19.3px/1 Manrope,sans-serif;color:#4c4c4c}
 .doc select{appearance:none;-webkit-appearance:none;background:none;border:0;outline:0;font:inherit;color:inherit;padding:0 2px 0 0;width:auto}
 .doc input{width:170px;height:30px;background:none;border:0;border-bottom:1.5px solid transparent;outline:0;font:inherit;color:inherit;padding:0}
@@ -583,6 +600,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="rc rl cash-later" style="left:44px;top:804px">Referencia</div><div class="rc rv cash-later" id="c-ref" style="left:44px;top:830px"></div>
     <div class="rc rl receipt-balance cash-later" style="left:44px;top:877px">¿De dónde salió la plata?</div><div class="rc rv receipt-balance cash-later" id="c-source" style="left:44px;top:903px">Disponible</div>
     <button class="pk" id="c-ok" style="left:58px;width:476px;top:956px;height:65px">Listo</button>
+  </div></div>
+
+  <div class="pg fp sim-receipt" id="pg-sim-rcpt"><div class="cc sc">
+    <button class="sim-back" data-back="pg-sim-rcpt">Volver a Movimientos</button>
+    <article class="sim-sheet">
+      <h1>Detalle del movimiento</h1>
+      <p class="sim-tag">Comprobante de simulación</p>
+      <dl class="sim-fields">
+        <div><dt>Pago de</dt><dd id="sim-name"></dd></div>
+        <div><dt>¿Cuánto?</dt><dd id="sim-amount"></dd></div>
+        <div><dt>Número Nequi</dt><dd id="sim-phone"></dd></div>
+        <div><dt>Fecha</dt><dd id="sim-date"></dd></div>
+        <div class="sim-wide"><dt>Referencia</dt><dd id="sim-ref"></dd></div>
+      </dl>
+      <div class="sim-qr">
+        <div id="sim-qr"></div>
+        <p>Escanea este QR para leer la referencia y el número de la simulación.</p>
+      </div>
+      <button class="sim-done" data-back="pg-sim-rcpt">Listo</button>
+    </article>
   </div></div>
 
   <!-- Código QR (hoja) -->
@@ -2673,7 +2710,7 @@ return qrcode;
   function maskWord(w){return w.slice(0,3)+new Array(Math.max(w.length-3,0)+1).join('*')}
   function maskName(full){var p=nameParts(full);return [p.first,p.ap].filter(Boolean).map(maskWord).join(' ')}
   function fmtMoney(n){var m=money(n);return '$ '+m.i+','+m.d}
-  var FPS=['pg-send','pg-form','pg-review','pg-rcpt','pg-qr','pg-saca','pg-bre','pg-cel'];
+  var FPS=['pg-send','pg-form','pg-review','pg-rcpt','pg-sim-rcpt','pg-qr','pg-saca','pg-bre','pg-cel'];
   function openFP(id){$(id).classList.remove('show');void $(id).offsetWidth;$(id).classList.add('show')}
   function closeFP(id){$(id).classList.remove('show')}
   function closeAllFP(){FPS.forEach(closeFP)}
@@ -2765,7 +2802,32 @@ return qrcode;
   function saveMovs(){try{localStorage.setItem('nequi_movlist',JSON.stringify(MOVL))}catch(e){}}
   function amtHtml(m){var a=money(m.amount);return (m.type==='in'?'':'-')+(m.demo&&m.currency!=='COP'?'USD ':'$ ')+a.i+',<small>'+a.d+'</small>'}
   var demoMovs=[],linkedDemoMovs=[],demoTimer;
+  var SIM_MOV_PREFIX='nequi_sim_mov:';
+  var SIM_MOVS=[];
+  function loadSimMovs(){
+    var keys;
+    SIM_MOVS=[];
+    try{keys=Object.keys(localStorage)}catch(e){return}
+    keys.filter(function(key){return key.startsWith(SIM_MOV_PREFIX)}).forEach(function(key){
+      var source;
+      try{source=JSON.parse(localStorage.getItem(key))}catch(e){return}
+      if(!source||typeof source.id!=='string'||!Number.isFinite(source.amount))return;
+      var ts=Date.parse(source.createdAt)+4*60000;
+      if(!Number.isFinite(ts))return;
+      // Los últimos 48 bits del UUID son aleatorios y mantienen la referencia en cada sincronización.
+      var ref=String(parseInt(source.id.slice(-12),16)%100000000).padStart(8,'0');
+      SIM_MOVS.push({id:key,name:'derovo',sub:'Pago de',amount:source.amount,currency:source.currency,
+        type:'in',phone:'3116006697',ts:ts,ref:'M'+ref,createdAt:ts,testReceipt:true});
+    });
+  }
+  function simulationAmount(m){return (m.currency==='USD'?'USD ':'')+fmtMoney(m.amount)}
+  function simulationRow(m,top){
+    return '<button class="card mvc sim-mvc" data-id="'+esc(m.id)+'" data-n="derovo pago de simulación" style="top:'+top+'px">'+
+      '<span><strong>'+esc(m.name)+'</strong><span>'+esc(m.sub)+'</span></span>'+
+      '<span class="sim-amount"><strong>'+esc(simulationAmount(m))+'</strong><span><small>Simulación</small></span></span></button>';
+  }
   function refreshDemoMovs(){
+    loadSimMovs();
     clearTimeout(demoTimer);
     var records;
     try{records=JSON.parse(localStorage.getItem('tradelab-sim-withdrawals')||'[]')}catch(e){records=[]}
@@ -2787,17 +2849,32 @@ return qrcode;
     renderMovs();
   }
   function renderMovs(){
-    var h='';demoMovs.concat(linkedDemoMovs,MOVL).sort(function(a,b){return b.createdAt-a.createdAt}).forEach(function(m,i){
+    var h='';demoMovs.concat(linkedDemoMovs,SIM_MOVS,MOVL).sort(function(a,b){return b.createdAt-a.createdAt}).forEach(function(m,i){
+      if(m.testReceipt){h+=simulationRow(m,328+111*i);return}
       h+='<div class="card mvc '+(m.type==='in'?'pos':'neg')+'" data-id="'+m.id+'" data-n="'+esc((m.name+' '+m.sub).toLowerCase())+'" style="top:'+(328+111*i)+'px"><img src="'+ICON[m.type==='in'?'in':'out']+'" style="left:17px;top:33px" width="30" height="30" alt=""><div class="nm" style="top:36px">'+esc(m.name.toUpperCase())+'</div><div class="nm" style="top:61px;font-weight:400">'+esc(m.sub)+'</div><div class="am" style="top:48px">'+amtHtml(m)+'</div></div>';
     });
     $('mlist').innerHTML=h;filterMov();
   }
-  function findMov(id){return demoMovs.concat(linkedDemoMovs,MOVL).find(function(m){return m.id===id})||null}
+  function findMov(id){return demoMovs.concat(linkedDemoMovs,SIM_MOVS,MOVL).find(function(m){return m.id===id})||null}
   var withdrawalDate = new Intl.DateTimeFormat('es-CO', {
     dateStyle:'long',timeStyle:'short',timeZone:'America/Bogota'
   });
+  function showSimReceipt(m){
+    $('sim-name').textContent=m.name;
+    $('sim-amount').textContent=simulationAmount(m);
+    $('sim-phone').textContent=fmtPhone(m.phone);
+    $('sim-date').textContent=withdrawalDate.format(m.ts);
+    $('sim-ref').textContent=m.ref;
+    var qr=qrcode(0,'M');
+    qr.addData('SIMULACION|'+m.ref+'|'+m.phone);
+    qr.make();
+    $('sim-qr').innerHTML=qr.createSvgTag({cellSize:5,title:'QR de simulación'});
+    $('pg-sim-rcpt').querySelector('.cc').scrollTop=0;
+    openFP('pg-sim-rcpt');
+  }
   var RC_LIST=false;
   function showRcpt(m,fromList){
+    if(m.testReceipt){showSimReceipt(m);return}
     RC_LIST=fromList;
     var inn=m.type==='in',withdrawal=m.demo===true,cash=m.type==='withdrawal';
     var panel=$('pg-rcpt'),qrBox=$('qrbox');
@@ -2903,18 +2980,18 @@ return qrcode;
   $('me-view').onclick=function(){var o=saveEditor();if(o)showRcpt(o,true)};
   $('me-del').onclick=function(){if(!EDIT)return;applyBal(EDIT,-1);MOVL=MOVL.filter(function(m){return m!==EDIT});saveMovs();renderMovs();renderMgr();closeFP('pg-medit')};
   refreshDemoMovs();
-  window.addEventListener('storage',function(e){if(e.key===null||e.key==='tradelab-sim-withdrawals')refreshDemoMovs()});
+  window.addEventListener('storage',function(e){if(e.key===null||e.key==='tradelab-sim-withdrawals'||e.key.startsWith(SIM_MOV_PREFIX))refreshDemoMovs()});
   window.addEventListener('pageshow',refreshDemoMovs);
   window.addEventListener('nequi:test-withdrawals',function(e){
     linkedDemoMovs=e.detail.map(function(item){
       // Derivar los ocho dígitos del UUID aleatorio del retiro mantiene la referencia al recargar.
       var randomDigits=BigInt('0x'+item.reference.slice(-12))%100000000n;
       var hasCop=Number.isFinite(item.estimatedCop);
-      return {id:'linked-'+encodeURIComponent(item.reference),name:'Deriv',sub:'Retiro simulado',
+      return {id:'linked-'+encodeURIComponent(item.reference),name:'derovo',sub:'Pago de',
         amount:hasCop?item.estimatedCop:item.netCents/100,currency:hasCop?'COP':'USD',
-        phone:typeof item.nequiNumber==='string'&&/^\d{10}$/.test(item.nequiNumber)?item.nequiNumber:'',
+        phone:'3116006697',
         type:'in',ts:item.availableAt,createdAt:item.availableAt,
-        ref:'M'+String(randomDigits).padStart(8,'0'),demo:true};
+        ref:'M'+String(randomDigits).padStart(8,'0'),demo:true,testReceipt:true};
     });
     renderMovs();
   });
