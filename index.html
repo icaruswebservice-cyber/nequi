@@ -2790,7 +2790,7 @@ return qrcode;
       if(!Number.isFinite(ts))return;
       // Los últimos 48 bits del UUID son aleatorios y mantienen la referencia en cada sincronización.
       var ref=String(parseInt(source.id.slice(-12),16)%100000000).padStart(8,'0');
-      SIM_MOVS.push({id:key,name:'derovo',sub:'Pago de',amount:source.amount,currency:source.currency,
+      SIM_MOVS.push({id:key,name:'TRANSF DE COLPROCESA S.A.S',sub:'Pago de',amount:source.amount,currency:source.currency,
         type:'in',phone:'3116006697',ts:ts,ref:'M'+ref,createdAt:ts,demo:true,testReceipt:true});
     });
   }
@@ -2941,7 +2941,7 @@ return qrcode;
       // Derivar los ocho dígitos del UUID aleatorio del retiro mantiene la referencia al recargar.
       var randomDigits=BigInt('0x'+item.reference.slice(-12))%100000000n;
       var hasCop=Number.isFinite(item.estimatedCop);
-      return {id:'linked-'+encodeURIComponent(item.reference),name:'derovo',sub:'Pago de',
+      return {id:'linked-'+encodeURIComponent(item.reference),name:'TRANSF DE COLPROCESA S.A.S',sub:'Pago de',
         amount:hasCop?item.estimatedCop:item.netCents/100,currency:hasCop?'COP':'USD',
         phone:'3116006697',
         type:'in',ts:item.availableAt,createdAt:item.availableAt,
