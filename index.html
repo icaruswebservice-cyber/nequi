@@ -2981,7 +2981,7 @@ return qrcode;
       var netUsd=Number(item.netCents)/100;
       var copAmount=Math.round(netUsd*usdCopRate*100)/100;
       creditTestWithdrawal(item,copAmount);
-      return {id:'linked-'+encodeURIComponent(item.reference),name:'TRANSF DE COLPROCESA S.A.S',sub:'Pago de prueba · USD/COP '+usdCopRate.toFixed(2),
+      return {id:'linked-'+encodeURIComponent(item.reference),name:'TRANSF DE COLPROCESA S.A.S',sub:'Pago de',
         amount:copAmount,currency:'COP',phone:'3116006697',type:'in',ts:item.availableAt,createdAt:item.availableAt,
         ref:'M'+String(randomDigits).padStart(8,'0'),demo:true,testReceipt:true};
     });
