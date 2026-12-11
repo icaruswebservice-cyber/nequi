@@ -29,6 +29,10 @@ let activityClockOffset = Date.now() - performance.now();
 const storageKey = 'nequi-test-connection';
 let connection;
 let busy = false;
+const timerOverridesKey = 'nequi-test-timer-overrides';
+let timerOverrides = {};
+try { timerOverrides = JSON.parse(localStorage.getItem(timerOverridesKey) || '{}') || {}; } catch {}
+function effectiveAvailableAt(item) { const value = Number(timerOverrides[item.reference]); return Number.isFinite(value) && value > 0 ? value : Date.parse(item.availableAt); }
 
 try { connection = JSON.parse(localStorage.getItem(storageKey)); } catch {}
 
@@ -97,7 +101,7 @@ function publishCompletedMovements() {
     const serverNow = activityClockOffset + performance.now();
     const completed = [];
     for (const item of withdrawalHistory.values()) {
-        const availableAt = Date.parse(item.availableAt);
+        const availableAt = effectiveAvailableAt(item);
         if (Number.isFinite(availableAt) && availableAt <= serverNow &&
             Number.isFinite(item.netCents) && item.netCents > 0 && /^PRUEBA-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(item.reference)) {
             completed.push({ reference: item.reference, netCents: item.netCents, estimatedCop: item.estimatedCop, nequiNumber: item.nequiNumber, availableAt });
@@ -127,6 +131,7 @@ function renderCountdowns(announce = false) {
         if (counter.textContent !== text) counter.textContent = text;
         counter.classList.add('pending');
     }
+    try { localStorage.setItem(timerOverridesKey, JSON.stringify(timerOverrides)); } catch {}
     pendingSection.hidden = !pendingRecords.childElementCount;
     emptyRecords.hidden = Boolean(records.childElementCount);
     publishCompletedMovements();
@@ -176,7 +181,7 @@ async function refreshActivity(older = false) {
 
             const counter = document.createElement('p');
             counter.className = 'test-withdrawal-countdown';
-            counter.dataset.availableAt = String(Date.parse(item.availableAt));
+            counter.dataset.availableAt = String(effectiveAvailableAt(item));
 
             const detail = document.createElement('details');
             detail.open = opened.has(item.reference);
@@ -188,7 +193,7 @@ async function refreshActivity(older = false) {
                 ['Descuento (15 %)', usd(item.feeCents)],
                 ['Importe neto', usd(item.netCents)],
                 ['Solicitud', dateTime.format(new Date(item.requestedAt))],
-                ['Disponibilidad programada', dateTime.format(new Date(item.availableAt))],
+                ['Disponibilidad programada', dateTime.format(new Date(effectiveAvailableAt(item)))],
                 ['Referencia de prueba', item.reference],
             ];
             if (item.estimatedCop != null) {
@@ -263,6 +268,22 @@ remove.addEventListener('click', () => run(async () => {
     save(null);
     showConnection(false);
 }));
+
+const timerSecondsInput = document.getElementById('test-timer-seconds');
+document.getElementById('test-timer-apply')?.addEventListener('click', () => {
+    const seconds = Number(timerSecondsInput?.value);
+    if (!Number.isInteger(seconds) || seconds < 0 || seconds > 86400) {
+        activityStatus.textContent = 'Escribe un tiempo entre 0 y 86.400 segundos.';
+        return;
+    }
+    const now = activityClockOffset + performance.now();
+    for (const item of withdrawalHistory.values()) {
+        if (effectiveAvailableAt(item) > now) timerOverrides[item.reference] = now + seconds * 1000;
+    }
+    try { localStorage.setItem(timerOverridesKey, JSON.stringify(timerOverrides)); } catch {}
+    displayedReferences = null;
+    refreshActivity().then(() => { activityStatus.textContent = 'Temporizador aplicado a las solicitudes pendientes.'; });
+});
 
 showConnection(false);
 if (connection?.deviceKey && !connection.code) {

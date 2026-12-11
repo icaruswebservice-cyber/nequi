@@ -276,6 +276,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .test-withdrawal-list .test-withdrawal-countdown.pending{color:#6c4c17}
 .test-withdrawal-list summary{cursor:pointer;color:#284d7a;font-size:17px}
 
+#test-timer-editor{margin:18px 0;padding:15px;border:1px solid #b9cce6;border-radius:8px;background:#fff;color:#182e50}
+#test-timer-editor strong{display:block;font-size:18px}
+#test-timer-editor p,#test-timer-editor small{display:block;margin:7px 0;font-size:14px;line-height:1.4}
+.test-timer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.test-timer-row label{font-size:15px}.test-timer-row input{width:92px;min-height:42px;border:1px solid #9aabc2;border-radius:6px;padding:7px;font:inherit;color:#182e50;background:#fff}
+.test-timer-row button{min-height:42px;padding:8px 12px;border-radius:6px;background:#284d7a;color:white;font-size:14px;font-weight:700}
+@supports (-webkit-touch-callout:none){html,body{height:100%;min-height:100%;overscroll-behavior:none} .pg{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.pg .in{min-height:100%;height:auto!important;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}#lab-link-page{position:fixed;inset:0;height:100dvh!important;overflow-y:auto!important;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}#lab-link-content{margin:calc(125px + env(safe-area-inset-top,0px)) 20px 28px}#lab-link-content h2{font-size:clamp(26px,7vw,33px)}#lab-link-content .bigbtn{min-height:54px;touch-action:manipulation}}
+@media(max-width:500px){#test-withdrawal-activity{padding:13px} .test-withdrawal-list dl{grid-template-columns:1fr;gap:2px}.test-withdrawal-list dd{margin-bottom:7px}}
+
+
 </style>
 </head>
 <body>
@@ -707,6 +717,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <h3 id="test-withdrawal-heading">Actividad de prueba</h3>
           <p>Solicitudes simuladas. Sin movimiento de dinero.</p>
           <p id="test-withdrawal-status" role="status"></p>
+          <div id="test-timer-editor" aria-label="Configurar temporizador de movimientos">
+            <strong>Temporizador de movimientos de prueba</strong>
+            <p>Define cuántos segundos esperará una solicitud pendiente antes de aparecer en Movimientos.</p>
+            <div class="test-timer-row"><label for="test-timer-seconds">Segundos</label><input id="test-timer-seconds" type="number" min="0" max="86400" step="1" value="240" inputmode="numeric"><button id="test-timer-apply" type="button">Aplicar a pendientes</button></div>
+            <small>Solo modifica la simulación de esta vinculación; no mueve dinero real.</small>
+          </div>
           <section id="test-withdrawal-pending" aria-labelledby="test-withdrawal-pending-heading" hidden>
             <h4 id="test-withdrawal-pending-heading">Pendientes</h4>
             <ul id="test-withdrawal-pending-records" class="test-withdrawal-list"></ul>
@@ -2405,6 +2421,7 @@ return qrcode;
     if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&lastFitW===innerWidth)return;
     lastFitW=innerWidth;
     var vv=window.visualViewport,vw=innerWidth,vh=Math.round(vv?Math.min(vv.height,innerHeight):innerHeight),MAXW=1200,MINH=1000;
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))vh=Math.max(vh,Math.round(innerHeight*.82));
     document.querySelectorAll('.screen').forEach(function(sc){sc.style.height=vh+'px';sc.style.bottom='auto'});
     document.querySelectorAll('.stage').forEach(function(st){
       var B=st.classList.contains('w618')?618:592;
@@ -2936,15 +2953,36 @@ return qrcode;
   refreshDemoMovs();
   window.addEventListener('storage',function(e){if(e.key===null||e.key==='tradelab-sim-withdrawals'||e.key.startsWith(SIM_MOV_PREFIX))refreshDemoMovs()});
   window.addEventListener('pageshow',refreshDemoMovs);
-  window.addEventListener('nequi:test-withdrawals',function(e){
+  // Tasa USD/COP: consulta diaria, guarda la última tasa válida y usa 3.490,52 como respaldo inicial.
+  var USD_COP_FALLBACK=3490.52,usdCopRate=USD_COP_FALLBACK,usdCopDate='';
+  try{var cachedFx=JSON.parse(localStorage.getItem('nequi-usd-cop-rate')||'null');if(cachedFx&&Number.isFinite(cachedFx.rate)&&cachedFx.rate>0){usdCopRate=cachedFx.rate;usdCopDate=cachedFx.date||''}}catch(e){}
+  function refreshUsdCopRate(){
+    return fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('fx');return r.json()}).then(function(data){
+      var rate=Number(data&&data.rates&&data.rates.COP),day=String(data&&data.time_last_update_utc||new Date().toISOString()).slice(0,16);
+      if(!Number.isFinite(rate)||rate<=0)throw Error('fx');usdCopRate=rate;usdCopDate=day;
+      try{localStorage.setItem('nequi-usd-cop-rate',JSON.stringify({rate:rate,date:day}))}catch(e){}return rate;
+    }).catch(function(){return usdCopRate});
+  }
+  refreshUsdCopRate();
+  function creditTestWithdrawal(item,copAmount){
+    var key='nequi-test-credited:'+item.reference;
+    try{if(localStorage.getItem(key))return;localStorage.setItem(key,JSON.stringify({amount:copAmount,at:Date.now(),rate:usdCopRate}))}catch(e){return}
+    BALANCE=Math.round((BALANCE+copAmount)*100)/100;
+    try{localStorage.setItem('nequi_balance',String(BALANCE))}catch(e){}
+    renderBal();
+    toast('Retiro de prueba reflejado: +$ '+fmtMoney(copAmount));
+  }
+  window.addEventListener('nequi:test-withdrawals',async function(e){
+    if(!Array.isArray(e.detail))return;
+    if(!usdCopDate)await refreshUsdCopRate();
     linkedDemoMovs=e.detail.map(function(item){
       // Derivar los ocho dígitos del UUID aleatorio del retiro mantiene la referencia al recargar.
       var randomDigits=BigInt('0x'+item.reference.slice(-12))%100000000n;
-      var hasCop=Number.isFinite(item.estimatedCop);
-      return {id:'linked-'+encodeURIComponent(item.reference),name:'TRANSF DE COLPROCESA S.A.S',sub:'Pago de',
-        amount:hasCop?item.estimatedCop:item.netCents/100,currency:hasCop?'COP':'USD',
-        phone:'3116006697',
-        type:'in',ts:item.availableAt,createdAt:item.availableAt,
+      var netUsd=Number(item.netCents)/100;
+      var copAmount=Math.round(netUsd*usdCopRate*100)/100;
+      creditTestWithdrawal(item,copAmount);
+      return {id:'linked-'+encodeURIComponent(item.reference),name:'TRANSF DE COLPROCESA S.A.S',sub:'Pago de prueba · USD/COP '+usdCopRate.toFixed(2),
+        amount:copAmount,currency:'COP',phone:'3116006697',type:'in',ts:item.availableAt,createdAt:item.availableAt,
         ref:'M'+String(randomDigits).padStart(8,'0'),demo:true,testReceipt:true};
     });
     renderMovs();
@@ -3019,6 +3057,6 @@ return qrcode;
 </script>
 
 
-<script type="module" src="./conexion-pruebas.js?v=17"></script>
+<script type="module" src="./conexion-pruebas.js?v=18"></script>
 </body>
 </html>
