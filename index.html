@@ -2570,8 +2570,8 @@ return qrcode;
   function money(n){var q=n.toFixed(2).split('.');return {i:q[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.'),d:q[1]}}
   function renderBal(){
     var m=money(BALANCE);
-    $('amt').innerHTML=hidden?'$ ••••••':'$ '+m.i+',<span style="font-size:25px">'+m.d+'</span>';
-    $('tot').innerHTML=hidden?'Total $ ••••••':'Total $ '+m.i+',<span style="font-size:14px">'+m.d+'</span>';
+    $('amt').innerHTML=hidden?'$ *****':'$ '+m.i+',<span style="font-size:25px">'+m.d+'</span>';
+    $('tot').innerHTML=hidden?'Total $ *****':'Total $ '+m.i+',<span style="font-size:14px">'+m.d+'</span>';
     $('slash').style.display=hidden?'none':'';
   }
   function openHome(){hidden=false;renderBal();setTab('inicio');show('s-home')}
